@@ -25,6 +25,9 @@ interface OwnerPanelProps {
   onActionSuccess?: () => void;
 }
 
+const CLOUDFLARE_PRE_REVEAL_URI = "https://x402.baseguard402.xyz/xmas26/metadata/";
+const CLOUDFLARE_REVEALED_URI = "https://x402.baseguard402.xyz/xmas26/reveal/reveal.json";
+
 export function OwnerPanel({ isRevealed, onActionSuccess }: OwnerPanelProps) {
   const { address, isConnected } = useAccount();
   const activeChainId = useChainId();
@@ -43,6 +46,18 @@ export function OwnerPanel({ isRevealed, onActionSuccess }: OwnerPanelProps) {
     Boolean(address) &&
     typeof ownerAddr === "string" &&
     address!.toLowerCase() === ownerAddr.toLowerCase();
+
+  const { data: token1Uri, refetch: refetchUri } = useReadContract({
+    address: CONTRACT_ADDRESS,
+    abi: XMAS_TREE_ABI,
+    functionName: "tokenURI",
+    args: [BigInt(1)],
+    chainId: TARGET_CHAIN.id,
+    query: { enabled: isOwner && IS_CONTRACT_CONFIGURED },
+  });
+
+  const needsCloudflareUriSwitch =
+    typeof token1Uri === "string" && !token1Uri.startsWith(CLOUDFLARE_PRE_REVEAL_URI);
 
   const { data: contractBal, refetch: refetchBal } = useBalance({
     address: CONTRACT_ADDRESS,
@@ -80,6 +95,31 @@ export function OwnerPanel({ isRevealed, onActionSuccess }: OwnerPanelProps) {
         onSuccess: () => {
           setTimeout(() => {
             refetchBal();
+            onActionSuccess?.();
+          }, 3000);
+        },
+      }
+    );
+  }
+
+  function handleSwitchToCloudflareUri() {
+    if (wrongChain) {
+      switchChain({ chainId: TARGET_CHAIN.id });
+      return;
+    }
+    reset();
+    writeContract(
+      {
+        address: CONTRACT_ADDRESS,
+        abi: XMAS_TREE_ABI,
+        functionName: "setBaseURIs",
+        args: [CLOUDFLARE_PRE_REVEAL_URI, CLOUDFLARE_REVEALED_URI],
+        chainId: TARGET_CHAIN.id,
+      },
+      {
+        onSuccess: () => {
+          setTimeout(() => {
+            refetchUri();
             onActionSuccess?.();
           }, 3000);
         },
@@ -131,6 +171,19 @@ export function OwnerPanel({ isRevealed, onActionSuccess }: OwnerPanelProps) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
+            {needsCloudflareUriSwitch && (
+              <button
+                type="button"
+                onClick={handleSwitchToCloudflareUri}
+                disabled={isPending || isConfirming}
+                className="rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 px-4 py-2.5 text-xs font-black text-slate-950 transition hover:brightness-110 disabled:opacity-50"
+              >
+                {isPending || isConfirming
+                  ? "⏳ Speichere URI…"
+                  : "🌐 1-Klick: Metadaten auf 0 € Cloudflare-CDN umstellen"}
+              </button>
+            )}
+
             <button
               type="button"
               onClick={handleWithdraw}
