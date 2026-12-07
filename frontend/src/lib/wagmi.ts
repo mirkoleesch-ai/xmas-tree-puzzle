@@ -12,7 +12,7 @@ import { TARGET_CHAIN } from "./contract";
 
 const projectId =
   (process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID || "").trim() ||
-  "xmas26-growing-tree-demo-project-id";
+  "ea50eae49df59099fac9aff6ea5f1abf";
 
 const orderedChains =
   TARGET_CHAIN.id === baseSepolia.id
@@ -34,6 +34,9 @@ const connectors = connectorsForWallets(
   ],
   {
     appName: "XMAS26 — The Growing Christmas Tree",
+    appDescription: "500 unique neon Christmas Tree puzzle NFTs on Base",
+    appUrl: "https://xmas.baseguard402.xyz",
+    appIcon: "https://xmas.baseguard402.xyz/bonus/images/1.png",
     projectId,
   }
 );
