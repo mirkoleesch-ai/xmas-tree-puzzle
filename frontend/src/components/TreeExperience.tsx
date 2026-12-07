@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { parseEther } from "viem";
 import { useReadContracts } from "wagmi";
 import { CommunityPulse } from "@/components/CommunityPulse";
@@ -30,6 +30,19 @@ export function TreeExperience() {
   const [ownedIds, setOwnedIds] = useState<number[]>([]);
   const [highlightTokenId, setHighlightTokenId] = useState<number | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [views, setViews] = useState<{ total_views: number; unique_visitors: number; today_views: number } | null>(null);
+  const countedRef = useRef(false);
+
+  useEffect(() => {
+    if (countedRef.current) return;
+    countedRef.current = true;
+    fetch("/api/views", { method: "POST" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d && typeof d.total_views === "number") setViews(d);
+      })
+      .catch(() => {});
+  }, []);
 
   const { data: contractReads, refetch } = useReadContracts({
     contracts: [
@@ -84,6 +97,12 @@ export function TreeExperience() {
       ? Number(contractReads[3].result as bigint)
       : REVEAL_TIMESTAMP;
 
+  // Exact cumulative revenue from one-way linear pricing: sum_{i=0}^{N-1}(BASE + i*STEP)
+  const cumulativeRevenueEth = (
+    liveTotalSupply * BASE_PRICE_ETH +
+    ((liveTotalSupply * (liveTotalSupply - 1)) / 2) * PRICE_STEP_ETH
+  ).toFixed(5);
+
   const handleMintSuccess = useCallback(
     (mintedId: number | null) => {
       if (mintedId) setHighlightTokenId(mintedId);
@@ -121,6 +140,27 @@ export function TreeExperience() {
             weiteres Ornament live am Baum aufleuchten — bis zur goldenen Spitze{" "}
             <strong className="text-amber-300">#500</strong>!
           </p>
+
+          {/* Live Telemetry & Visitor Counter Strip */}
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5 text-xs">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-500/25 bg-slate-900/80 px-3.5 py-1.5 font-mono text-slate-200">
+              👁️{" "}
+              <strong className="text-cyan-300">
+                {views ? views.total_views.toLocaleString("de-DE") : "…"}
+              </strong>{" "}
+              Aufrufe
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-purple-500/25 bg-slate-900/80 px-3.5 py-1.5 font-mono text-slate-200">
+              👥{" "}
+              <strong className="text-purple-300">
+                {views ? views.unique_visitors.toLocaleString("de-DE") : "…"}
+              </strong>{" "}
+              Besucher
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-slate-900/80 px-3.5 py-1.5 font-mono text-slate-200">
+              💰 <strong className="text-emerald-300">{cumulativeRevenueEth} ETH</strong> Gesamtumsatz
+            </span>
+          </div>
         </div>
 
         {/* Two-Column Hero Grid: Live Tree + 1-Click Mint Box & Countdown */}
