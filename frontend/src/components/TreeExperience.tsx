@@ -12,6 +12,7 @@ import { LiveTreeCanvas } from "@/components/LiveTreeCanvas";
 import { MintBox } from "@/components/MintBox";
 import { MyPiecesGallery } from "@/components/MyPiecesGallery";
 import { OwnerPanel } from "@/components/OwnerPanel";
+import { SponsorOrnaments } from "@/components/SponsorOrnaments";
 import {
   BASE_PRICE_ETH,
   CONTRACT_ADDRESS,
@@ -201,6 +202,9 @@ export function TreeExperience() {
 
       {/* Exclusive 2-for-1 Bonus Airdrops (Neon-Nikolaus & Golden Cyber-Angel) */}
       <BonusShowcase mintedCount={liveTotalSupply} />
+
+      {/* Branded Sponsor Ornaments (6 Partner Slots on the Live Tree) */}
+      <SponsorOrnaments />
 
       {/* Owner-Only Withdraw & Reveal Panel (invisible to normal visitors) */}
       <OwnerPanel isRevealed={isRevealed} onActionSuccess={() => refetch()} />
