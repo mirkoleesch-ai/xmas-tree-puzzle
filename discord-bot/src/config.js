@@ -43,6 +43,12 @@ function getConfig({ requireDiscord = true } = {}) {
     telegramBotToken: (process.env.TELEGRAM_BOT_TOKEN || "").trim(),
     telegramChatId: (process.env.TELEGRAM_CHAT_ID || "").trim(),
     xCrosspostWebhookUrl: (process.env.X_CROSSPOST_WEBHOOK_URL || "").trim(),
+    bonusContractAddress: (
+      process.env.BONUS_CONTRACT_ADDRESS || "0x629A6F458BB83119961a47b0a1A454fEe81F577b"
+    ).trim(),
+    bonusAirdropEnabled: String(process.env.BONUS_AIRDROP_ENABLED || "false").trim().toLowerCase() === "true",
+    bonusAirdropperPrivateKey: (process.env.BONUS_AIRDROPPER_PRIVATE_KEY || "").trim(),
+    bonusMinGasEth: Math.max(0.00005, Number(process.env.BONUS_MIN_GAS_ETH) || 0.0002),
   };
 
   if (requireDiscord) {

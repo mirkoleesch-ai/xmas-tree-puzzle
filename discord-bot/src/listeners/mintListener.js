@@ -86,7 +86,7 @@ async function tryGrantDiscordRole({ channel, discordUserId, roleId, reason }) {
  * - Updates Multi-Server Battle leaderboard & awards "Weihnachts-Elf" role at 3 referrals
  * - Cross-posts major milestones (10%, 25%, 50%, 75%, 90%, 100%) to Telegram & X webhook
  */
-function startMintListener({ discordClient, contractClient, config }) {
+function startMintListener({ discordClient, contractClient, config, bonusAirdropper = null }) {
   if (!config.announcementChannelId) {
     console.warn("[MintListener] ANNOUNCEMENT_CHANNEL_ID not set — live announcements disabled.");
     return { stop: async () => {} };
@@ -164,16 +164,38 @@ function startMintListener({ discordClient, contractClient, config }) {
       const osLink = `${config.openseaBaseUrl}/${config.contractAddress}/${id}`;
 
       const extraNotices = [];
+      let bonusResult = null;
+      if ((id >= 4 && id <= 13) || (id >= 491 && id <= 500)) {
+        if (bonusAirdropper && typeof bonusAirdropper.maybeAirdropForPiece === "function") {
+          bonusResult = await bonusAirdropper.maybeAirdropForPiece({
+            recipient: minter,
+            treePieceId: id,
+          });
+        }
+      }
+
       if (id >= 4 && id <= 13) {
         const nikRem = Math.max(0, 13 - id);
-        extraNotices.push(
-          `🎅 **2-FÜR-1 NIKOLAUS-BONUS FREIGESCHALTET!** Käufer von Teil **#${id}** erhält gratis **Cyber Neon-Nikolaus #${id - 3}/10** als Bonus-NFT per Airdrop! *(Noch ${nikRem}/10 frei)*`
-        );
+        if (bonusResult?.status === "airdropped") {
+          extraNotices.push(
+            `🎅 **2-FÜR-1 NIKOLAUS-BONUS ZUGESTELLT!** **Cyber Neon-Nikolaus #${id - 3}/10** wurde soeben vollautomatisch an deine Wallet geairdroppt! · [Bonus-TX](${bonusResult.basescanUrl}) · [Auf OpenSea](${bonusResult.openseaUrl}) *(Noch ${nikRem}/10 frei)*`
+          );
+        } else {
+          extraNotices.push(
+            `🎅 **2-FÜR-1 NIKOLAUS-BONUS FREIGESCHALTET!** Käufer von Teil **#${id}** erhält gratis **Cyber Neon-Nikolaus #${id - 3}/10** als Bonus-NFT per Airdrop! *(Noch ${nikRem}/10 frei)*`
+          );
+        }
       } else if (id >= 491 && id <= 500) {
         const angRem = Math.max(0, 500 - id);
-        extraNotices.push(
-          `👑 **FINALE-TROPHÄE FREIGESCHALTET!** Baum-Vollender von Teil **#${id}** erhält gratis **Golden Cyber-Angel #${id - 490}/10** per Airdrop! *(Noch ${angRem}/10 frei)*`
-        );
+        if (bonusResult?.status === "airdropped") {
+          extraNotices.push(
+            `👑 **FINALE-TROPHÄE ZUGESTELLT!** **Golden Cyber-Angel #${id - 490}/10** wurde soeben vollautomatisch an deine Wallet geairdroppt! · [Bonus-TX](${bonusResult.basescanUrl}) · [Auf OpenSea](${bonusResult.openseaUrl}) *(Noch ${angRem}/10 frei)*`
+          );
+        } else {
+          extraNotices.push(
+            `👑 **FINALE-TROPHÄE FREIGESCHALTET!** Baum-Vollender von Teil **#${id}** erhält gratis **Golden Cyber-Angel #${id - 490}/10** per Airdrop! *(Noch ${angRem}/10 frei)*`
+          );
+        }
       }
       if (isGoldenTicket) {
         extraNotices.push(

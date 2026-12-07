@@ -8,6 +8,7 @@
 const { Client, Collection, Events, GatewayIntentBits } = require("discord.js");
 const { getConfig } = require("./config");
 const { XmasTreeContractClient } = require("./contract");
+const { createBonusAirdropper } = require("./bonusAirdropper");
 const { startMintListener } = require("./listeners/mintListener");
 
 const treeCommand = require("./commands/tree");
@@ -19,6 +20,10 @@ const inviteCommand = require("./commands/invite");
 async function main() {
   const config = getConfig({ requireDiscord: true });
   const contractClient = new XmasTreeContractClient(config);
+  const bonusAirdropper = createBonusAirdropper({
+    config,
+    provider: contractClient.httpProvider,
+  });
 
   const client = new Client({
     intents: [GatewayIntentBits.Guilds],
@@ -31,13 +36,27 @@ async function main() {
 
   let mintListener = null;
 
-  client.once(Events.ClientReady, (readyClient) => {
+  client.once(Events.ClientReady, async (readyClient) => {
     console.log(`[Bot] Logged in as ${readyClient.user.tag}`);
     console.log(`[Bot] Watching XmasTreePuzzle at ${config.contractAddress}`);
+    await bonusAirdropper.verifyReadiness();
+    await bonusAirdropper.reconcileMissedBonuses({
+      treeContract: contractClient.contract,
+      onDelivered: async (res) => {
+        if (!config.announcementChannelId) return;
+        const ch = await readyClient.channels.fetch(config.announcementChannelId).catch(() => null);
+        if (ch && ch.isTextBased()) {
+          await ch.send(
+            `${res.emoji} **Auto-Airdrop nachgeholt:** **${res.name}** für Baum-Teil **#${res.treePieceId}** wurde an \`${res.recipient}\` zugestellt! · [BaseScan](${res.basescanUrl}) · [OpenSea](${res.openseaUrl})`
+          );
+        }
+      },
+    });
     mintListener = startMintListener({
       discordClient: readyClient,
       contractClient,
       config,
+      bonusAirdropper,
     });
   });
 
