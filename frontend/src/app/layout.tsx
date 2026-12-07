@@ -4,8 +4,7 @@ import { Providers } from "@/components/Providers";
 import "./globals.css";
 
 const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "https://xmas-tree-puzzle.vercel.app");
+  process.env.NEXT_PUBLIC_SITE_URL || "https://xmas.baseguard402.xyz";
 
 const farcasterFrameEmbed = JSON.stringify({
   version: "next",

@@ -13,7 +13,7 @@ function getConfig({ requireDiscord = true } = {}) {
   const rpcUrl = (process.env.RPC_URL || "https://mainnet.base.org").trim();
   const wssRpcUrl = (process.env.WSS_RPC_URL || "").trim();
   const contractAddress = (process.env.CONTRACT_ADDRESS || "").trim();
-  const mintWebsiteUrl = (process.env.MINT_WEBSITE_URL || "https://xmas-tree-puzzle.example.com").trim();
+  const mintWebsiteUrl = (process.env.MINT_WEBSITE_URL || "https://xmas.baseguard402.xyz").trim();
   const explorerBaseUrl = (
     process.env.BLOCK_EXPLORER_URL ||
     (rpcUrl.toLowerCase().includes("sepolia") ? "https://sepolia.basescan.org" : "https://basescan.org")
