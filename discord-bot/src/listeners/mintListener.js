@@ -164,6 +164,17 @@ function startMintListener({ discordClient, contractClient, config }) {
       const osLink = `${config.openseaBaseUrl}/${config.contractAddress}/${id}`;
 
       const extraNotices = [];
+      if (id >= 4 && id <= 13) {
+        const nikRem = Math.max(0, 13 - id);
+        extraNotices.push(
+          `🎅 **2-FÜR-1 NIKOLAUS-BONUS FREIGESCHALTET!** Käufer von Teil **#${id}** erhält gratis **Cyber Neon-Nikolaus #${id - 3}/10** als Bonus-NFT per Airdrop! *(Noch ${nikRem}/10 frei)*`
+        );
+      } else if (id >= 491 && id <= 500) {
+        const angRem = Math.max(0, 500 - id);
+        extraNotices.push(
+          `👑 **FINALE-TROPHÄE FREIGESCHALTET!** Baum-Vollender von Teil **#${id}** erhält gratis **Golden Cyber-Angel #${id - 490}/10** per Airdrop! *(Noch ${angRem}/10 frei)*`
+        );
+      }
       if (isGoldenTicket) {
         extraNotices.push(
           `🎟️ **GOLDEN TICKET GEWINNER!** Teil **#${id}** schaltet den geheimen **VIP-Role-Pass** frei!`

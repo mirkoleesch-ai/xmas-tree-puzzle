@@ -68,7 +68,12 @@ async function main() {
       `${bar}\n**${stats.mintedCount} / ${stats.maxSupply} Puzzleteile leuchten (${pct}%)**\n\n` +
         (stats.soldOut
           ? "🏆 Alle 500 Teile wurden gemintet — frohe Weihnachten auf Base!"
-          : `Noch **${toGolden} ${toGolden === 1 ? "Teil" : "Teile"}** bis zum nächsten **🎟️ Golden Ticket #${nextGolden}**!`)
+          : (stats.mintedCount < 13
+              ? `🎅 **2-für-1 Nikolaus-Aktion:** Noch **${13 - Math.max(3, stats.mintedCount)} / 10** gratis **Cyber Neon-Nikolaus** Bonus-NFTs für Teile #4–#13!\n`
+              : stats.mintedCount >= 490
+              ? `👑 **Finale-Trophäe:** Noch **${500 - stats.mintedCount} / 10** gratis **Golden Cyber-Angel** Bonus-NFTs für Teile #491–#500!\n`
+              : `👑 **Finale-Anreiz:** Die letzten 10 Teile (#491–#500) erhalten gratis die **Golden Cyber-Angel (1/10)** Trophäe!\n`) +
+            `Noch **${toGolden} ${toGolden === 1 ? "Teil" : "Teile"}** bis zum nächsten **🎟️ Golden Ticket #${nextGolden}**!`)
     )
     .addFields(
       {

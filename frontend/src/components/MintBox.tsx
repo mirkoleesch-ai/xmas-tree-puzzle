@@ -241,6 +241,28 @@ export function MintBox({ mintedCount, currentPriceWei, onMintSuccess }: MintBox
         )}
       </div>
 
+      {/* Live Bonus Airdrop Urgency Banner (#4-#13 Nikolaus / #491-#500 Golden Cyber-Angel) */}
+      {!isSoldOut && mintedCount < 13 && (
+        <div className="flex items-center gap-2.5 rounded-2xl border border-rose-400/45 bg-gradient-to-r from-rose-500/20 via-fuchsia-500/15 to-amber-500/15 px-3.5 py-2.5 text-xs text-rose-100">
+          <span className="text-lg" aria-hidden="true">🎅</span>
+          <span>
+            <strong className="text-amber-300">2-für-1 NIKOLAUS-AKTION:</strong> Noch{" "}
+            <strong className="font-mono text-white">{13 - Math.max(3, mintedCount)} / 10</strong>{" "}
+            gratis <strong>Cyber Neon-Nikolaus</strong> Bonus-NFTs für Teile #4–#13!
+          </span>
+        </div>
+      )}
+      {!isSoldOut && mintedCount >= 490 && (
+        <div className="flex items-center gap-2.5 rounded-2xl border border-amber-400/55 bg-gradient-to-r from-amber-500/25 via-yellow-500/15 to-emerald-500/15 px-3.5 py-2.5 text-xs text-amber-100">
+          <span className="text-lg" aria-hidden="true">👑</span>
+          <span>
+            <strong className="text-amber-300">FINALE-TROPHÄE LIVE:</strong> Noch{" "}
+            <strong className="font-mono text-white">{500 - mintedCount} / 10</strong> gratis{" "}
+            <strong>Golden Cyber-Angel</strong> Bonus-NFTs für die Baum-Vollender #491–#500!
+          </span>
+        </div>
+      )}
+
       {/* Referral Invite Badge (when arriving via ?ref=0x...) */}
       {referrer && (
         <div className="rounded-xl border border-fuchsia-400/30 bg-fuchsia-500/10 px-3.5 py-2 text-xs text-fuchsia-200">

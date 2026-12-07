@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { parseEther } from "viem";
 import { useReadContracts } from "wagmi";
+import { BonusShowcase } from "@/components/BonusShowcase";
 import { CommunityPulse } from "@/components/CommunityPulse";
 import { CountdownTimer } from "@/components/CountdownTimer";
 import { FaqSection } from "@/components/FaqSection";
@@ -184,6 +185,9 @@ export function TreeExperience() {
           </div>
         </div>
       </main>
+
+      {/* Exclusive 2-for-1 Bonus Airdrops (Neon-Nikolaus & Golden Cyber-Angel) */}
+      <BonusShowcase mintedCount={liveTotalSupply} />
 
       {/* Owner-Only Withdraw & Reveal Panel (invisible to normal visitors) */}
       <OwnerPanel isRevealed={isRevealed} onActionSuccess={() => refetch()} />

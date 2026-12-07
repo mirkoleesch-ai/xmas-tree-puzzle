@@ -1,0 +1,36 @@
+{
+  "name": "Golden Cyber-Angel #1/10 (XMAS26 Baum-Vollender Trophäe)",
+  "description": "Streng limitierte 1/10 Finale-Trophäe (\"Golden Cyber-Angel\"), exklusiv verschenkt an den Baum-Vollender von Weihnachts-Puzzleteil #491 bei \"The Growing Christmas Tree\" (XMAS26) auf Base.",
+  "image": "https://xmas-tree-puzzle.vercel.app/bonus/images/11.png",
+  "external_url": "https://xmas-tree-puzzle.vercel.app",
+  "attributes": [
+    {
+      "trait_type": "Kampagne",
+      "value": "Finale Baum-Vollender (#491–#500)"
+    },
+    {
+      "trait_type": "Figur",
+      "value": "Golden Cyber-Angel"
+    },
+    {
+      "trait_type": "Seltenheit",
+      "value": "Mythic (10 Stück)"
+    },
+    {
+      "trait_type": "Farb-Edition",
+      "value": "Solar Gold & Cyber Cyan"
+    },
+    {
+      "display_type": "number",
+      "trait_type": "Bonus-Edition",
+      "value": 1,
+      "max_value": 10
+    },
+    {
+      "display_type": "number",
+      "trait_type": "Verknüpftes XMAS26-Teil",
+      "value": 491,
+      "max_value": 500
+    }
+  ]
+}
