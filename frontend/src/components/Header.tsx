@@ -2,14 +2,14 @@
 
 import { ConnectButton } from "@rainbow-me/rainbowkit";
 import { IS_CONTRACT_CONFIGURED, IS_TESTNET } from "@/lib/contract";
-import { useLang } from "@/lib/i18n";
+import { LANG_OPTIONS, useLang, type Lang } from "@/lib/i18n";
 
 export function Header() {
-  const { lang, isDe, setLang } = useLang();
+  const { lang, t, setLang } = useLang();
 
   return (
     <header className="sticky top-0 z-40 border-b border-cyan-500/15 bg-obsidian/85 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3.5 sm:px-6">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-cyan-400/40 bg-gradient-to-br from-cyan-500/20 via-emerald-500/15 to-fuchsia-500/20 shadow-neon-cyan">
             <span className="text-xl" aria-hidden="true">
@@ -40,53 +40,32 @@ export function Header() {
                   }`}
                 />
                 {!IS_CONTRACT_CONFIGURED
-                  ? isDe
-                    ? "Demo-Vorschau"
-                    : "Demo Preview"
+                  ? "Demo"
                   : IS_TESTNET
                   ? "Base Sepolia"
-                  : isDe
-                  ? "Live auf Base"
-                  : "Live on Base"}
+                  : t.liveOnBase}
               </span>
             </div>
-            <span className="hidden text-xs text-slate-400 sm:block">
-              {isDe
-                ? "The Growing Christmas Tree · 500 ERC-721 Unikate"
-                : "The Growing Christmas Tree · 500 Unique ERC-721s"}
-            </span>
+            <span className="hidden text-xs text-slate-400 sm:block">{t.headerSubtitle}</span>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <div
-            role="group"
-            aria-label="Language switch"
-            className="inline-flex items-center rounded-xl border border-slate-700/80 bg-slate-900/90 p-0.5 text-[11px] font-bold"
+          <label className="sr-only" htmlFor="xmas-lang-select">
+            Language
+          </label>
+          <select
+            id="xmas-lang-select"
+            value={lang}
+            onChange={(e) => setLang(e.target.value as Lang)}
+            className="cursor-pointer rounded-xl border border-slate-700/80 bg-slate-900/95 px-2.5 py-1.5 text-xs font-bold text-cyan-200 focus:border-cyan-400 focus:outline-none"
           >
-            <button
-              type="button"
-              onClick={() => setLang("en")}
-              className={`rounded-lg px-2 py-1 transition ${
-                lang === "en"
-                  ? "bg-cyan-400/20 text-cyan-200"
-                  : "text-slate-400 hover:text-white"
-              }`}
-            >
-              EN
-            </button>
-            <button
-              type="button"
-              onClick={() => setLang("de")}
-              className={`rounded-lg px-2 py-1 transition ${
-                lang === "de"
-                  ? "bg-cyan-400/20 text-cyan-200"
-                  : "text-slate-400 hover:text-white"
-              }`}
-            >
-              DE
-            </button>
-          </div>
+            {LANG_OPTIONS.map((opt) => (
+              <option key={opt.code} value={opt.code} className="bg-slate-950 text-white">
+                {opt.label}
+              </option>
+            ))}
+          </select>
           <ConnectButton
             accountStatus={{ smallScreen: "avatar", largeScreen: "full" }}
             chainStatus={{ smallScreen: "icon", largeScreen: "full" }}

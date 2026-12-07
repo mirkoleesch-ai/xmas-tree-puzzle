@@ -10,11 +10,11 @@ import { LanguageProvider, useLang } from "@/lib/i18n";
 import { wagmiConfig } from "@/lib/wagmi";
 
 function RainbowKitWithLocale({ children }: { children: ReactNode }) {
-  const { isDe } = useLang();
+  const { rkLocale } = useLang();
   return (
     <RainbowKitProvider
       initialChain={TARGET_CHAIN}
-      locale={isDe ? "de-DE" : "en-US"}
+      locale={rkLocale}
       modalSize="compact"
       theme={darkTheme({
         accentColor: "#00F5FF",

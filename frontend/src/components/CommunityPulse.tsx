@@ -26,7 +26,7 @@ function shortAddr(addr: string): string {
 }
 
 export function CommunityPulse({ mintedCount, refreshKey = 0 }: CommunityPulseProps) {
-  const { isDe } = useLang();
+  const { isDe, t } = useLang();
   const safeMinted = Math.max(0, Math.min(500, mintedCount));
 
   // Query ownerOf(1..safeMinted) via Multicall3 (works reliably on every Base RPC without eth_getLogs block limits!)
@@ -113,14 +113,8 @@ export function CommunityPulse({ mintedCount, refreshKey = 0 }: CommunityPulsePr
         <div className="rounded-3xl border border-cyan-500/20 bg-slate-950/75 p-5 backdrop-blur lg:col-span-7">
           <div className="mb-4 flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-lg font-extrabold text-white">
-                {isDe ? "⚡ Zuletzt gemintet" : "⚡ Recent Mints"}
-              </h2>
-              <p className="text-xs text-slate-400">
-                {isDe
-                  ? "Live On-Chain-Aktivität · Jedes neue Teil erhöht den Preis um +0.00005 ETH"
-                  : "Live on-chain activity · Every new mint raises the price by +0.00005 ETH"}
-              </p>
+              <h2 className="text-lg font-extrabold text-white">{t.recentMints}</h2>
+              <p className="text-xs text-slate-400">{t.recentMintsSub}</p>
             </div>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
@@ -203,14 +197,8 @@ export function CommunityPulse({ mintedCount, refreshKey = 0 }: CommunityPulsePr
         <div className="rounded-3xl border border-amber-400/20 bg-slate-950/75 p-5 backdrop-blur lg:col-span-5">
           <div className="mb-4 flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-lg font-extrabold text-white">
-                {isDe ? "🏆 Top Baum-Erleuchter" : "🏆 Top Tree Collectors"}
-              </h2>
-              <p className="text-xs text-slate-400">
-                {isDe
-                  ? `${uniqueHolders} Sammler-Wallets erleuchten den Baum`
-                  : `${uniqueHolders} collector wallet${uniqueHolders === 1 ? "" : "s"} lighting up the tree`}
-              </p>
+              <h2 className="text-lg font-extrabold text-white">{t.topCollectors}</h2>
+              <p className="text-xs text-slate-400">{t.collectorsSub(uniqueHolders)}</p>
             </div>
             <span className="rounded-full border border-amber-400/30 bg-amber-500/10 px-2.5 py-0.5 font-mono text-[11px] font-bold text-amber-300">
               Top 5
@@ -244,8 +232,7 @@ export function CommunityPulse({ mintedCount, refreshKey = 0 }: CommunityPulsePr
                     </span>
                   </div>
                   <span className="rounded-lg bg-amber-500/15 px-2.5 py-1 font-mono font-bold text-amber-300">
-                    {row.count}{" "}
-                    {isDe ? (row.count === 1 ? "Teil" : "Teile") : row.count === 1 ? "Piece" : "Pieces"}
+                    {row.count} {t.pieceUnit(row.count)}
                   </span>
                 </a>
               ))}

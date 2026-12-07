@@ -33,7 +33,7 @@ function shortAddr(addr: string): string {
 }
 
 export function BonusShowcase({ mintedCount }: BonusShowcaseProps) {
-  const { isDe } = useLang();
+  const { isDe, t } = useLang();
 
   // Read live on-chain ownerOf(1..20) on XmasTreeBonus via Multicall3 (allowFailure handles unminted slots cleanly)
   const bonusCalls = useMemo(() => {
@@ -100,20 +100,16 @@ export function BonusShowcase({ mintedCount }: BonusShowcaseProps) {
       <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
         <div>
           <span className="font-mono text-xs font-bold uppercase tracking-widest text-amber-300">
-            {isDe
-              ? "🎁 Exklusive 2-für-1 Sammel-Airdrops · Live On-Chain Ticker"
-              : "🎁 Exclusive 2-for-1 Collector Airdrops · Live On-Chain Ticker"}
+            {t.bonusEyebrow}
           </span>
           <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-white">
-            {isDe
-              ? "Bonus-NFTs für Frühstarter & Baum-Vollender"
-              : "Free Bonus NFTs for Early Minters & Tree Finishers"}
+            {t.bonusHeading}
           </h2>
         </div>
         <div className="flex items-center gap-3">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] font-bold text-emerald-300">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
-            {isDe ? "Auto-Airdrop aktiv" : "Auto-Airdrop Live"}
+            {t.autoAirdropLive}
           </span>
           <a
             href={`${EXPLORER_BASE_URL}/address/${BONUS_CONTRACT_ADDRESS}`}
@@ -150,36 +146,14 @@ export function BonusShowcase({ mintedCount }: BonusShowcaseProps) {
                       : "bg-slate-800 text-slate-400"
                   }`}
                 >
-                  {nikolausActive
-                    ? isDe
-                      ? "🔥 JETZT AKTIV · 2-FÜR-1"
-                      : "🔥 LIVE NOW · 2-FOR-1"
-                    : isDe
-                    ? "✅ ALLE 10 VERGEBEN"
-                    : "✅ ALL 10 CLAIMED"}
+                  {nikolausActive ? t.liveNow2for1 : t.allClaimed}
                 </span>
                 <span className="font-mono text-xs font-bold text-amber-300">
-                  {nikolausRemaining} / 10 {isDe ? "frei" : "left"}
+                  {nikolausRemaining} / 10 {t.leftUnit}
                 </span>
               </div>
-              <h3 className="mt-2 text-lg font-black text-white">
-                {isDe ? "🎅 Cyber Neon-Nikolaus (1/10)" : "🎅 Cyber Neon-Santa (1/10)"}
-              </h3>
-              <p className="mt-1 text-xs leading-relaxed text-slate-300">
-                {isDe ? (
-                  <>
-                    Die nächsten <strong>10 Käufer (Teile #4 bis #13)</strong> erhalten zusätzlich
-                    ein nummeriertes <strong>Cyber Neon-Nikolaus</strong> NFT gratis automatisch per
-                    Airdrop direkt in ihre Base-Wallet!
-                  </>
-                ) : (
-                  <>
-                    The next <strong>10 minters (Pieces #4 to #13)</strong> automatically receive a
-                    numbered <strong>Cyber Neon-Santa</strong> NFT airdropped straight to their Base
-                    wallet for FREE!
-                  </>
-                )}
-              </p>
+              <h3 className="mt-2 text-lg font-black text-white">{t.santaTitle}</h3>
+              <p className="mt-1 text-xs leading-relaxed text-slate-300">{t.santaDesc}</p>
               <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-900">
                 <div
                   className="h-full rounded-full bg-gradient-to-r from-rose-500 via-fuchsia-400 to-cyan-400 transition-all duration-500"
@@ -193,10 +167,10 @@ export function BonusShowcase({ mintedCount }: BonusShowcaseProps) {
           <div className="rounded-2xl border border-rose-400/20 bg-slate-950/75 p-3">
             <div className="mb-2 flex items-center justify-between text-[11px]">
               <span className="font-mono font-bold uppercase tracking-wider text-rose-200">
-                {isDe ? "📡 Live On-Chain Airdrop-Ticker" : "📡 Live On-Chain Delivery Ticker"}
+                {t.tickerSanta}
               </span>
               <span className="font-mono text-emerald-300">
-                ✓ {santaDeliveredCount} / 10 {isDe ? "zugestellt" : "delivered"}
+                ✓ {santaDeliveredCount} / 10 {t.delivered}
               </span>
             </div>
             <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-5">
@@ -230,13 +204,7 @@ export function BonusShowcase({ mintedCount }: BonusShowcaseProps) {
                       #{slot.edition} · #{slot.treePieceId}
                     </span>
                     <span className="font-mono text-[9px] opacity-85">
-                      {slot.treePieceId === mintedCount + 1
-                        ? isDe
-                          ? "🔥 Nächster!"
-                          : "🔥 Next up!"
-                        : isDe
-                        ? "Frei"
-                        : "Open"}
+                      {slot.treePieceId === mintedCount + 1 ? t.nextUp : t.openSlot}
                     </span>
                   </div>
                 )
@@ -273,27 +241,11 @@ export function BonusShowcase({ mintedCount }: BonusShowcaseProps) {
                     : "👑 FINALE TROPHY"}
                 </span>
                 <span className="font-mono text-xs font-bold text-amber-300">
-                  {angelRemaining} / 10 {isDe ? "frei" : "left"}
+                  {angelRemaining} / 10 {t.leftUnit}
                 </span>
               </div>
-              <h3 className="mt-2 text-lg font-black text-white">
-                👑 Golden Cyber-Angel (1/10)
-              </h3>
-              <p className="mt-1 text-xs leading-relaxed text-slate-300">
-                {isDe ? (
-                  <>
-                    Die letzten <strong>10 Baum-Vollender (Teile #491 bis #500)</strong> schalten
-                    zusätzlich die limitierte <strong>Golden Cyber-Angel</strong> Trophäe gratis
-                    automatisch per Airdrop frei — inkl. Baumspitze <strong>#500</strong>!
-                  </>
-                ) : (
-                  <>
-                    The final <strong>10 tree finishers (Pieces #491 to #500)</strong> automatically
-                    unlock the limited <strong>Golden Cyber-Angel</strong> trophy airdropped for
-                    FREE — including Golden Star <strong>#500</strong>!
-                  </>
-                )}
-              </p>
+              <h3 className="mt-2 text-lg font-black text-white">{t.angelTitle}</h3>
+              <p className="mt-1 text-xs leading-relaxed text-slate-300">{t.angelDesc}</p>
               <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-900">
                 <div
                   className="h-full rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-emerald-400 transition-all duration-500"
@@ -307,10 +259,10 @@ export function BonusShowcase({ mintedCount }: BonusShowcaseProps) {
           <div className="rounded-2xl border border-amber-400/20 bg-slate-950/75 p-3">
             <div className="mb-2 flex items-center justify-between text-[11px]">
               <span className="font-mono font-bold uppercase tracking-wider text-amber-200">
-                {isDe ? "📡 Live Finale-Trophäen Ticker" : "📡 Live Finale Trophy Ticker"}
+                {t.tickerAngel}
               </span>
               <span className="font-mono text-amber-300">
-                ✓ {angelDeliveredCount} / 10 {isDe ? "zugestellt" : "delivered"}
+                ✓ {angelDeliveredCount} / 10 {t.delivered}
               </span>
             </div>
             <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-5">
@@ -344,13 +296,7 @@ export function BonusShowcase({ mintedCount }: BonusShowcaseProps) {
                       #{slot.edition} · #{slot.treePieceId}
                     </span>
                     <span className="font-mono text-[9px] opacity-85">
-                      {slot.treePieceId === 500
-                        ? isDe
-                          ? "⭐ Spitze"
-                          : "⭐ Apex"
-                        : isDe
-                        ? "Frei"
-                        : "Open"}
+                      {slot.treePieceId === 500 ? t.apexSlot : t.openSlot}
                     </span>
                   </div>
                 )

@@ -20,7 +20,7 @@ import {
 } from "@/lib/sponsors";
 
 export function SponsorOrnaments() {
-  const { isDe } = useLang();
+  const { isDe, t } = useLang();
   const { isConnected } = useAccount();
   const activeChainId = useChainId();
   const { openConnectModal } = useConnectModal();
@@ -84,23 +84,15 @@ export function SponsorOrnaments() {
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
           <span className="font-mono text-xs font-bold uppercase tracking-widest text-amber-300">
-            {isDe
-              ? "🌟 Branded Sponsoren-Kugeln · Für Web3-Projekte & Communities"
-              : "🌟 Branded Sponsor Ornaments · For Web3 Projects & Base Communities"}
+            {t.sponsorsEyebrow}
           </span>
           <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-white">
-            {isDe
-              ? "Leuchte mit deinem Projekt-Logo auf dem Live-Baum"
-              : "Feature Your Project Brand on the Live Christmas Tree"}
+            {t.sponsorsHeading}
           </h2>
-          <p className="mt-1 max-w-2xl text-xs text-slate-400 sm:text-sm">
-            {isDe
-              ? "Nur 6 exklusive Sponsoren-Kugeln für das gesamte Event: Dein Logo, Kurztext & Link leuchten dauerhaft auf xmas.baseguard402.xyz sowie in unseren täglichen Discord-Updates."
-              : "Strictly 6 exclusive partner ornament slots for the entire event: Your logo, tagline & clickable link stay featured live on xmas.baseguard402.xyz and inside our daily Discord Advent updates."}
-          </p>
+          <p className="mt-1 max-w-2xl text-xs text-slate-400 sm:text-sm">{t.sponsorsSub}</p>
         </div>
         <span className="rounded-full border border-amber-400/40 bg-amber-500/15 px-3 py-1 font-mono text-xs font-bold text-amber-200">
-          {availableCount} / {SPONSOR_SLOTS.length} {isDe ? "Slots frei · 0.05 ETH" : "Slots Open · 0.05 ETH"}
+          {t.slotsOpen(availableCount, SPONSOR_SLOTS.length)}
         </span>
       </div>
 
@@ -162,16 +154,14 @@ export function SponsorOrnaments() {
                     {slot.priceEth} ETH
                   </span>
                 </div>
-                <p className="mt-0.5 text-sm font-bold text-slate-200">
-                  {isDe ? "Dein Logo & Link hier" : "Your Logo & Link Here"}
-                </p>
+                <p className="mt-0.5 text-sm font-bold text-slate-200">{t.yourLogoHere}</p>
                 <p className="text-[11px] text-slate-400">{slot.priceEurHint}</p>
                 <button
                   type="button"
                   onClick={() => handleSelectSlot(slot)}
                   className="mt-2 inline-flex items-center gap-1 rounded-xl border border-amber-400/45 bg-amber-500/15 px-3 py-1 text-xs font-bold text-amber-200 transition hover:bg-amber-400 hover:text-slate-950"
                 >
-                  {isDe ? `✨ Kugel #${slot.slotId} buchen` : `✨ Book Slot #${slot.slotId}`}
+                  {t.bookSlot(slot.slotId)}
                 </button>
               </div>
             </div>

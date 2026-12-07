@@ -1,9 +1,15 @@
 import { connectorsForWallets } from "@rainbow-me/rainbowkit";
 import {
+  binanceWallet,
+  bitgetWallet,
   coinbaseWallet,
   metaMaskWallet,
+  okxWallet,
   phantomWallet,
+  rabbyWallet,
   rainbowWallet,
+  tokenPocketWallet,
+  trustWallet,
   walletConnectWallet,
 } from "@rainbow-me/rainbowkit/wallets";
 import { createConfig, http } from "wagmi";
@@ -26,7 +32,18 @@ const connectors = connectorsForWallets(
       wallets: [
         coinbaseWallet,
         metaMaskWallet,
+        okxWallet,
+        bitgetWallet,
         walletConnectWallet,
+      ],
+    },
+    {
+      groupName: "Asia & Multi-Chain Wallets",
+      wallets: [
+        rabbyWallet,
+        trustWallet,
+        tokenPocketWallet,
+        binanceWallet,
         phantomWallet,
         rainbowWallet,
       ],

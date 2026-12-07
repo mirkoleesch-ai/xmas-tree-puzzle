@@ -22,7 +22,7 @@ export function LiveTreeCanvas({
   ownedTokenIds = [],
   highlightTokenId = null,
 }: LiveTreeCanvasProps) {
-  const { isDe } = useLang();
+  const { isDe, t } = useLang();
   const [selectedPiece, setSelectedPiece] = useState<PieceTraits | null>(null);
   const ownedSet = useMemo(() => new Set(ownedTokenIds), [ownedTokenIds]);
   const safeMinted = Math.max(0, Math.min(TOTAL_PIECES, mintedCount));
@@ -34,13 +34,7 @@ export function LiveTreeCanvas({
       <div className="mb-2 flex w-full items-center justify-between text-xs text-slate-400">
         <span className="font-mono text-cyan-300">LIVE TREE GRID · 500 SLOTS</span>
         <span className="font-mono">
-          {ownedTokenIds.length > 0
-            ? isDe
-              ? `Deine Teile markiert (${ownedTokenIds.length})`
-              : `Your pieces highlighted (${ownedTokenIds.length})`
-            : isDe
-            ? "Tippe auf ein Teil für Details"
-            : "Tap any piece for details"}
+          {ownedTokenIds.length > 0 ? t.yourPieces(ownedTokenIds.length) : t.tapForDetails}
         </span>
       </div>
 
@@ -191,28 +185,14 @@ export function LiveTreeCanvas({
               {selectedPiece.rarity}
             </span>
             <span className="text-slate-400">
-              {selectedPiece.tokenId <= safeMinted
-                ? isDe
-                  ? "✨ Leuchtet"
-                  : "✨ Glowing"
-                : isDe
-                ? "🔒 Noch ungemintet"
-                : "🔒 Unminted"}
+              {selectedPiece.tokenId <= safeMinted ? t.glowing : t.unminted}
             </span>
           </div>
         ) : (
           <span className="text-slate-400">
-            {isDe ? (
-              <>
-                Jedes gemintete Teil schaltet einen weiteren Neon-Slot von unten nach oben bis zur
-                goldenen Spitze <strong className="text-amber-300">#500</strong> frei.
-              </>
-            ) : (
-              <>
-                Every minted piece unlocks the next glowing neon slot from bottom to top until the
-                Golden Star <strong className="text-amber-300">#500</strong>.
-              </>
-            )}
+            {t.treeHintBefore}
+            <strong className="text-amber-300">#500</strong>
+            {t.treeHintAfter}
           </span>
         )}
       </div>
@@ -221,17 +201,11 @@ export function LiveTreeCanvas({
       <div className="mt-4 w-full">
         <div className="mb-2 flex items-baseline justify-between gap-2">
           <span className="text-sm font-bold text-white sm:text-base">
-            {safeMinted} / {TOTAL_PIECES} {isDe ? "Teile gemintet" : "Pieces Minted"} —{" "}
+            {safeMinted} / {TOTAL_PIECES} {t.piecesMinted} —{" "}
             <span className="text-cyan-300">{pct}%</span>
           </span>
           <span className="font-mono text-xs text-slate-400">
-            {safeMinted >= TOTAL_PIECES
-              ? isDe
-                ? "🏆 AUSVERKAUFT"
-                : "🏆 SOLD OUT"
-              : isDe
-              ? `Noch ${TOTAL_PIECES - safeMinted} frei`
-              : `${TOTAL_PIECES - safeMinted} remaining`}
+            {safeMinted >= TOTAL_PIECES ? t.soldOut : t.remaining(TOTAL_PIECES - safeMinted)}
           </span>
         </div>
         <div className="h-4 w-full overflow-hidden rounded-full border border-slate-800 bg-slate-900/90 p-0.5">

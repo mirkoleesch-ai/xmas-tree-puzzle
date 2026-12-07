@@ -34,7 +34,7 @@ export function CountdownTimer({
   revealTimestamp = REVEAL_TIMESTAMP,
   isRevealed = false,
 }: CountdownTimerProps) {
-  const { isDe } = useLang();
+  const { t } = useLang();
   const [timeLeft, setTimeLeft] = useState<TimeLeft | null>(null);
 
   useEffect(() => {
@@ -50,31 +50,25 @@ export function CountdownTimer({
   if (revealedNow) {
     return (
       <div className="rounded-2xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 text-center shadow-neon-gold">
-        <p className="text-sm font-bold tracking-wide text-amber-300">
-          {isDe
-            ? "🎁 HEILIGABEND-REVEAL AKTIV! Alle 500 Puzzleteile enthüllt ✨"
-            : "🎁 CHRISTMAS EVE REVEAL LIVE! All 500 puzzle pieces revealed ✨"}
-        </p>
+        <p className="text-sm font-bold tracking-wide text-amber-300">{t.revealLive}</p>
       </div>
     );
   }
 
   const cells = [
-    { label: isDe ? "Tage" : "Days", val: timeLeft ? String(timeLeft.days).padStart(2, "0") : "--" },
-    { label: isDe ? "Std" : "Hrs", val: timeLeft ? String(timeLeft.hours).padStart(2, "0") : "--" },
-    { label: "Min", val: timeLeft ? String(timeLeft.minutes).padStart(2, "0") : "--" },
-    { label: isDe ? "Sek" : "Sec", val: timeLeft ? String(timeLeft.seconds).padStart(2, "0") : "--" },
+    { label: t.days, val: timeLeft ? String(timeLeft.days).padStart(2, "0") : "--" },
+    { label: t.hrs, val: timeLeft ? String(timeLeft.hours).padStart(2, "0") : "--" },
+    { label: t.min, val: timeLeft ? String(timeLeft.minutes).padStart(2, "0") : "--" },
+    { label: t.sec, val: timeLeft ? String(timeLeft.seconds).padStart(2, "0") : "--" },
   ];
 
   return (
     <div className="rounded-2xl border border-cyan-500/20 bg-slate-950/70 p-4 backdrop-blur">
       <div className="mb-2.5 flex items-center justify-between text-xs">
         <span className="font-semibold uppercase tracking-wider text-cyan-300">
-          {isDe ? "🎁 Reveal-Countdown" : "🎁 Reveal Countdown"}
+          {t.revealCountdown}
         </span>
-        <span className="font-mono text-slate-400">
-          {isDe ? "24. Dez 2026 · 18:00 UTC" : "Dec 24, 2026 · 18:00 UTC"}
-        </span>
+        <span className="font-mono text-slate-400">{t.revealDate}</span>
       </div>
       <div className="grid grid-cols-4 gap-2">
         {cells.map((c) => (
