@@ -10,6 +10,7 @@ import { Header } from "@/components/Header";
 import { LiveTreeCanvas } from "@/components/LiveTreeCanvas";
 import { MintBox } from "@/components/MintBox";
 import { MyPiecesGallery } from "@/components/MyPiecesGallery";
+import { OwnerPanel } from "@/components/OwnerPanel";
 import {
   BASE_PRICE_ETH,
   CONTRACT_ADDRESS,
@@ -183,6 +184,9 @@ export function TreeExperience() {
           </div>
         </div>
       </main>
+
+      {/* Owner-Only Withdraw & Reveal Panel (invisible to normal visitors) */}
+      <OwnerPanel isRevealed={isRevealed} onActionSuccess={() => refetch()} />
 
       {/* Live Mint Feed & Top Collectors Leaderboard */}
       <CommunityPulse mintedCount={liveTotalSupply} refreshKey={refreshKey} />

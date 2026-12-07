@@ -5,7 +5,22 @@ import "./globals.css";
 
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ||
-  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
+  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "https://xmas-tree-puzzle.vercel.app");
+
+const farcasterFrameEmbed = JSON.stringify({
+  version: "next",
+  imageUrl: `${siteUrl}/opengraph-image`,
+  button: {
+    title: "🎄 Mint Puzzle Piece on Base",
+    action: {
+      type: "launch_frame",
+      name: "XMAS26 Tree",
+      url: siteUrl,
+      splashImageUrl: `${siteUrl}/opengraph-image`,
+      splashBackgroundColor: "#040712",
+    },
+  },
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -17,6 +32,10 @@ export const metadata: Metadata = {
     description:
       "500 einzigartige ERC-721 Weihnachts-Puzzleteile auf Base mit One-Way Dynamic Pricing & Heiligabend-Reveal.",
     type: "website",
+  },
+  other: {
+    "fc:frame": farcasterFrameEmbed,
+    "fc:miniapp": farcasterFrameEmbed,
   },
 };
 
