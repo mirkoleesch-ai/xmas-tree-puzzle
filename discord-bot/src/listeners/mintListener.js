@@ -11,6 +11,11 @@ const { renderFlexCard } = require("../../../generator/renderFlexCard");
 const { TOTAL_PIECES, getPieceTraits, getDynamicPriceEth } = require("../../../generator/traits");
 const { CONTRACT_ABI, formatEth, shortenAddress, buildProgressBar } = require("../contract");
 const { recordMintAttribution, markMilestoneIfNew } = require("../stateStore");
+const path = require("path");
+let exportGermanTaxFiles = null;
+try {
+  ({ exportGermanTaxFiles } = require("../taxLedger"));
+} catch (_) {}
 
 const RARITY_COLORS = {
   Legendary: 0xffd700,
@@ -293,6 +298,20 @@ function startMintListener({ discordClient, contractClient, config, bonusAirdrop
 
       await channel.send({ embeds: [embed], files: attachments, components: [row] });
       console.log(`[MintListener] Announced PieceMinted #${id} (${total}/${TOTAL_PIECES}) by ${shortenAddress(minter)}`);
+
+      // Automatically update server-side GoBD German tax ledger (.xlsx + .csv + .json) on every sale
+      if (typeof exportGermanTaxFiles === "function") {
+        const taxDir = process.env.TAX_OUTPUT_DIR || path.resolve(__dirname, "../../data/tax");
+        const ledgerPath = process.env.TAX_LEDGER_PATH || path.resolve(__dirname, "../../data/xmas26_tax_ledger.json");
+        exportGermanTaxFiles({
+          rpcUrl: config.rpcUrl,
+          ledgerPath,
+          xlsxPath: path.join(taxDir, "XMAS26_Steuer_Verkaufsjournal_DE.xlsx"),
+          csvPath: path.join(taxDir, "XMAS26_Steuer_Verkaufsjournal_DE.csv"),
+        }).catch((taxErr) => {
+          console.warn("[TaxLedger] Background update warning:", taxErr.message || taxErr);
+        });
+      }
 
       // Cross-post to Telegram & X webhook on major % milestones (10%, 25%, 50%, 75%, 90%, 100%)
       for (const mPct of CROSSPOST_MILESTONES_PCT) {
