@@ -1,0 +1,15 @@
+{
+  "name": "xmas-tree-puzzle-generator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Procedural Neon Christmas Puzzle NFT (1000x1000 PNG + OpenSea JSON) and Live Tree Grid Renderer powered by sharp.",
+  "main": "renderLiveTree.js",
+  "scripts": {
+    "generate:sample": "node generateCollection.js --count=12",
+    "generate:all": "node generateCollection.js --count=500",
+    "render:tree": "node renderLiveTree.js 42"
+  },
+  "dependencies": {
+    "sharp": "^0.33.5"
+  }
+}

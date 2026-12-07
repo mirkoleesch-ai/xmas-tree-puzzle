@@ -1,0 +1,80 @@
+#!/usr/bin/env node
+/**
+ * The Growing Christmas Tree (XMAS26) — Discord Bot Entrypoint
+ * Slash Commands: /tree, /mint, /my-pieces
+ * Live Viral Engine: PieceMinted WebSocket/RPC listener -> live tree PNG embed
+ */
+
+const { Client, Collection, Events, GatewayIntentBits } = require("discord.js");
+const { getConfig } = require("./config");
+const { XmasTreeContractClient } = require("./contract");
+const { startMintListener } = require("./listeners/mintListener");
+
+const treeCommand = require("./commands/tree");
+const mintCommand = require("./commands/mint");
+const myPiecesCommand = require("./commands/my-pieces");
+const topServersCommand = require("./commands/top-servers");
+const inviteCommand = require("./commands/invite");
+
+async function main() {
+  const config = getConfig({ requireDiscord: true });
+  const contractClient = new XmasTreeContractClient(config);
+
+  const client = new Client({
+    intents: [GatewayIntentBits.Guilds],
+  });
+
+  const commands = new Collection();
+  for (const cmd of [treeCommand, mintCommand, myPiecesCommand, topServersCommand, inviteCommand]) {
+    commands.set(cmd.data.name, cmd);
+  }
+
+  let mintListener = null;
+
+  client.once(Events.ClientReady, (readyClient) => {
+    console.log(`[Bot] Logged in as ${readyClient.user.tag}`);
+    console.log(`[Bot] Watching XmasTreePuzzle at ${config.contractAddress}`);
+    mintListener = startMintListener({
+      discordClient: readyClient,
+      contractClient,
+      config,
+    });
+  });
+
+  client.on(Events.InteractionCreate, async (interaction) => {
+    if (!interaction.isChatInputCommand()) return;
+
+    const command = commands.get(interaction.commandName);
+    if (!command) return;
+
+    try {
+      await command.execute(interaction, { contractClient, config });
+    } catch (err) {
+      console.error(`[Bot] Command /${interaction.commandName} error:`, err);
+      const msg = "❌ Beim Abrufen der On-Chain-Daten ist ein Fehler aufgetreten. Bitte versuche es gleich erneut.";
+      if (interaction.deferred || interaction.replied) {
+        await interaction.editReply({ content: msg }).catch(() => {});
+      } else {
+        await interaction.reply({ content: msg, ephemeral: true }).catch(() => {});
+      }
+    }
+  });
+
+  async function shutdown(signal) {
+    console.log(`\n[Bot] Received ${signal}, shutting down cleanly...`);
+    if (mintListener) await mintListener.stop();
+    await contractClient.close();
+    client.destroy();
+    process.exit(0);
+  }
+
+  process.on("SIGINT", () => shutdown("SIGINT"));
+  process.on("SIGTERM", () => shutdown("SIGTERM"));
+
+  await client.login(config.discordToken);
+}
+
+main().catch((err) => {
+  console.error("[Bot] Fatal startup error:", err);
+  process.exitCode = 1;
+});

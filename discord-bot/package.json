@@ -1,0 +1,16 @@
+{
+  "name": "xmas-tree-puzzle-discord-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Discord.js v14 + Ethers v6 bot with /tree, /mint, /my-pieces slash commands and real-time PieceMinted viral announcer.",
+  "main": "src/index.js",
+  "scripts": {
+    "deploy-commands": "node src/deploy-commands.js",
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "discord.js": "^14.16.3",
+    "dotenv": "^16.4.7",
+    "ethers": "^6.13.4"
+  }
+}

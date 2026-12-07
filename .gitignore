@@ -1,0 +1,22 @@
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# Dependencies
+node_modules/
+
+# Hardhat & Next.js build artifacts
+contracts/artifacts/
+contracts/cache/
+contracts/typechain-types/
+frontend/.next/
+frontend/out/
+
+# Generated NFT assets & runtime bot state
+generator/output/
+discord-bot/data/
+
+# OS & Editor files
+.DS_Store
+*.log
