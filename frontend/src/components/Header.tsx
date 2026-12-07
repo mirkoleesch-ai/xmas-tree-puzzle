@@ -2,8 +2,11 @@
 
 import { ConnectButton } from "@rainbow-me/rainbowkit";
 import { IS_CONTRACT_CONFIGURED, IS_TESTNET } from "@/lib/contract";
+import { useLang } from "@/lib/i18n";
 
 export function Header() {
+  const { lang, isDe, setLang } = useLang();
+
   return (
     <header className="sticky top-0 z-40 border-b border-cyan-500/15 bg-obsidian/85 backdrop-blur-xl">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
@@ -37,19 +40,53 @@ export function Header() {
                   }`}
                 />
                 {!IS_CONTRACT_CONFIGURED
-                  ? "Demo-Vorschau"
+                  ? isDe
+                    ? "Demo-Vorschau"
+                    : "Demo Preview"
                   : IS_TESTNET
                   ? "Base Sepolia"
-                  : "Live auf Base"}
+                  : isDe
+                  ? "Live auf Base"
+                  : "Live on Base"}
               </span>
             </div>
             <span className="hidden text-xs text-slate-400 sm:block">
-              The Growing Christmas Tree · 500 ERC-721 Unikate
+              {isDe
+                ? "The Growing Christmas Tree · 500 ERC-721 Unikate"
+                : "The Growing Christmas Tree · 500 Unique ERC-721s"}
             </span>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
+          <div
+            role="group"
+            aria-label="Language switch"
+            className="inline-flex items-center rounded-xl border border-slate-700/80 bg-slate-900/90 p-0.5 text-[11px] font-bold"
+          >
+            <button
+              type="button"
+              onClick={() => setLang("en")}
+              className={`rounded-lg px-2 py-1 transition ${
+                lang === "en"
+                  ? "bg-cyan-400/20 text-cyan-200"
+                  : "text-slate-400 hover:text-white"
+              }`}
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              onClick={() => setLang("de")}
+              className={`rounded-lg px-2 py-1 transition ${
+                lang === "de"
+                  ? "bg-cyan-400/20 text-cyan-200"
+                  : "text-slate-400 hover:text-white"
+              }`}
+            >
+              DE
+            </button>
+          </div>
           <ConnectButton
             accountStatus={{ smallScreen: "avatar", largeScreen: "full" }}
             chainStatus={{ smallScreen: "icon", largeScreen: "full" }}

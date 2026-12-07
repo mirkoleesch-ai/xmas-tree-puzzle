@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useLang } from "@/lib/i18n";
 import { ALL_PIECES, TOTAL_PIECES, type PieceTraits } from "@/lib/treeData";
 
 interface LiveTreeCanvasProps {
@@ -21,6 +22,7 @@ export function LiveTreeCanvas({
   ownedTokenIds = [],
   highlightTokenId = null,
 }: LiveTreeCanvasProps) {
+  const { isDe } = useLang();
   const [selectedPiece, setSelectedPiece] = useState<PieceTraits | null>(null);
   const ownedSet = useMemo(() => new Set(ownedTokenIds), [ownedTokenIds]);
   const safeMinted = Math.max(0, Math.min(TOTAL_PIECES, mintedCount));
@@ -33,8 +35,12 @@ export function LiveTreeCanvas({
         <span className="font-mono text-cyan-300">LIVE TREE GRID · 500 SLOTS</span>
         <span className="font-mono">
           {ownedTokenIds.length > 0
-            ? `Deine Teile markiert (${ownedTokenIds.length})`
-            : "Tippe auf ein Teil für Details"}
+            ? isDe
+              ? `Deine Teile markiert (${ownedTokenIds.length})`
+              : `Your pieces highlighted (${ownedTokenIds.length})`
+            : isDe
+            ? "Tippe auf ein Teil für Details"
+            : "Tap any piece for details"}
         </span>
       </div>
 
@@ -170,7 +176,8 @@ export function LiveTreeCanvas({
             />
             <span className="font-mono font-bold text-white">#{selectedPiece.tokenId}</span>
             <span className="text-slate-300">
-              {selectedPiece.shape.labelDe} · {selectedPiece.palette.name}
+              {isDe ? selectedPiece.shape.labelDe : selectedPiece.shape.name} ·{" "}
+              {selectedPiece.palette.name}
             </span>
             <span
               className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase ${
@@ -184,12 +191,28 @@ export function LiveTreeCanvas({
               {selectedPiece.rarity}
             </span>
             <span className="text-slate-400">
-              {selectedPiece.tokenId <= safeMinted ? "✨ Leuchtet" : "🔒 Noch ungemintet"}
+              {selectedPiece.tokenId <= safeMinted
+                ? isDe
+                  ? "✨ Leuchtet"
+                  : "✨ Glowing"
+                : isDe
+                ? "🔒 Noch ungemintet"
+                : "🔒 Unminted"}
             </span>
           </div>
         ) : (
           <span className="text-slate-400">
-            Jedes gemintete Teil schaltet einen weiteren Neon-Slot von unten nach oben bis zur goldenen Spitze <strong className="text-amber-300">#500</strong> frei.
+            {isDe ? (
+              <>
+                Jedes gemintete Teil schaltet einen weiteren Neon-Slot von unten nach oben bis zur
+                goldenen Spitze <strong className="text-amber-300">#500</strong> frei.
+              </>
+            ) : (
+              <>
+                Every minted piece unlocks the next glowing neon slot from bottom to top until the
+                Golden Star <strong className="text-amber-300">#500</strong>.
+              </>
+            )}
           </span>
         )}
       </div>
@@ -198,13 +221,17 @@ export function LiveTreeCanvas({
       <div className="mt-4 w-full">
         <div className="mb-2 flex items-baseline justify-between gap-2">
           <span className="text-sm font-bold text-white sm:text-base">
-            {safeMinted} / {TOTAL_PIECES} Teile gemintet —{" "}
+            {safeMinted} / {TOTAL_PIECES} {isDe ? "Teile gemintet" : "Pieces Minted"} —{" "}
             <span className="text-cyan-300">{pct}%</span>
           </span>
           <span className="font-mono text-xs text-slate-400">
             {safeMinted >= TOTAL_PIECES
-              ? "🏆 AUSVERKAUFT"
-              : `Noch ${TOTAL_PIECES - safeMinted} frei`}
+              ? isDe
+                ? "🏆 AUSVERKAUFT"
+                : "🏆 SOLD OUT"
+              : isDe
+              ? `Noch ${TOTAL_PIECES - safeMinted} frei`
+              : `${TOTAL_PIECES - safeMinted} remaining`}
           </span>
         </div>
         <div className="h-4 w-full overflow-hidden rounded-full border border-slate-800 bg-slate-900/90 p-0.5">

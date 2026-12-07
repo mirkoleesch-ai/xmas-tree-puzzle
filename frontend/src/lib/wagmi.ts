@@ -22,7 +22,7 @@ const orderedChains =
 const connectors = connectorsForWallets(
   [
     {
-      groupName: "Empfohlen für Base & Mobile",
+      groupName: "Recommended for Base & Mobile",
       wallets: [
         coinbaseWallet,
         metaMaskWallet,

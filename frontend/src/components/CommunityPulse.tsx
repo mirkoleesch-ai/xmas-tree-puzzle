@@ -12,6 +12,7 @@ import {
   TARGET_CHAIN,
   XMAS_TREE_ABI,
 } from "@/lib/contract";
+import { useLang } from "@/lib/i18n";
 import { getPieceTraits } from "@/lib/treeData";
 
 interface CommunityPulseProps {
@@ -25,6 +26,7 @@ function shortAddr(addr: string): string {
 }
 
 export function CommunityPulse({ mintedCount, refreshKey = 0 }: CommunityPulseProps) {
+  const { isDe } = useLang();
   const safeMinted = Math.max(0, Math.min(500, mintedCount));
 
   // Query ownerOf(1..safeMinted) via Multicall3 (works reliably on every Base RPC without eth_getLogs block limits!)
@@ -111,9 +113,13 @@ export function CommunityPulse({ mintedCount, refreshKey = 0 }: CommunityPulsePr
         <div className="rounded-3xl border border-cyan-500/20 bg-slate-950/75 p-5 backdrop-blur lg:col-span-7">
           <div className="mb-4 flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-lg font-extrabold text-white">⚡ Zuletzt gemintet</h2>
+              <h2 className="text-lg font-extrabold text-white">
+                {isDe ? "⚡ Zuletzt gemintet" : "⚡ Recent Mints"}
+              </h2>
               <p className="text-xs text-slate-400">
-                Live On-Chain-Aktivität · Jedes neue Teil erhöht den Preis um +0.00005 ETH
+                {isDe
+                  ? "Live On-Chain-Aktivität · Jedes neue Teil erhöht den Preis um +0.00005 ETH"
+                  : "Live on-chain activity · Every new mint raises the price by +0.00005 ETH"}
               </p>
             </div>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
@@ -130,7 +136,9 @@ export function CommunityPulse({ mintedCount, refreshKey = 0 }: CommunityPulsePr
             </div>
           ) : recentMints.length === 0 ? (
             <p className="py-6 text-center text-sm text-slate-400">
-              Noch keine Mints — sichere dir jetzt Teil #1 zum Startpreis von 0.00050 ETH!
+              {isDe
+                ? "Noch keine Mints — sichere dir jetzt Teil #1 zum Startpreis von 0.00050 ETH!"
+                : "No mints yet — claim Piece #1 at the 0.00050 ETH starting price!"}
             </p>
           ) : (
             <div className="space-y-2">
@@ -158,7 +166,7 @@ export function CommunityPulse({ mintedCount, refreshKey = 0 }: CommunityPulsePr
                         #{m.tokenId}
                       </a>
                       <span className="hidden truncate text-slate-300 sm:inline">
-                        {t.shape.labelDe} · {t.palette.name}
+                        {isDe ? t.shape.labelDe : t.shape.name} · {t.palette.name}
                       </span>
                       <span
                         className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${
@@ -195,9 +203,13 @@ export function CommunityPulse({ mintedCount, refreshKey = 0 }: CommunityPulsePr
         <div className="rounded-3xl border border-amber-400/20 bg-slate-950/75 p-5 backdrop-blur lg:col-span-5">
           <div className="mb-4 flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-lg font-extrabold text-white">🏆 Top Baum-Erleuchter</h2>
+              <h2 className="text-lg font-extrabold text-white">
+                {isDe ? "🏆 Top Baum-Erleuchter" : "🏆 Top Tree Collectors"}
+              </h2>
               <p className="text-xs text-slate-400">
-                {uniqueHolders} Sammler-Wallets erleuchten den Baum
+                {isDe
+                  ? `${uniqueHolders} Sammler-Wallets erleuchten den Baum`
+                  : `${uniqueHolders} collector wallet${uniqueHolders === 1 ? "" : "s"} lighting up the tree`}
               </p>
             </div>
             <span className="rounded-full border border-amber-400/30 bg-amber-500/10 px-2.5 py-0.5 font-mono text-[11px] font-bold text-amber-300">
@@ -213,7 +225,7 @@ export function CommunityPulse({ mintedCount, refreshKey = 0 }: CommunityPulsePr
             </div>
           ) : leaderboard.length === 0 ? (
             <p className="py-6 text-center text-sm text-slate-400">
-              Hol dir Platz 🥇 auf dem Leaderboard!
+              {isDe ? "Hol dir Platz 🥇 auf dem Leaderboard!" : "Claim the 🥇 #1 spot on the leaderboard!"}
             </p>
           ) : (
             <div className="space-y-2">
@@ -232,7 +244,8 @@ export function CommunityPulse({ mintedCount, refreshKey = 0 }: CommunityPulsePr
                     </span>
                   </div>
                   <span className="rounded-lg bg-amber-500/15 px-2.5 py-1 font-mono font-bold text-amber-300">
-                    {row.count} {row.count === 1 ? "Teil" : "Teile"}
+                    {row.count}{" "}
+                    {isDe ? (row.count === 1 ? "Teil" : "Teile") : row.count === 1 ? "Piece" : "Pieces"}
                   </span>
                 </a>
               ))}

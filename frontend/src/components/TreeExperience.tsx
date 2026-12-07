@@ -22,6 +22,7 @@ import {
   TARGET_CHAIN,
   XMAS_TREE_ABI,
 } from "@/lib/contract";
+import { useLang } from "@/lib/i18n";
 
 const DEMO_MINTED_COUNT = 42;
 const DEMO_PRICE_WEI = parseEther(
@@ -29,6 +30,7 @@ const DEMO_PRICE_WEI = parseEther(
 );
 
 export function TreeExperience() {
+  const { isDe } = useLang();
   const [ownedIds, setOwnedIds] = useState<number[]>([]);
   const [highlightTokenId, setHighlightTokenId] = useState<number | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -138,9 +140,19 @@ export function TreeExperience() {
             The Growing Christmas Tree
           </h1>
           <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-            500 einzigartige Neon-Weihnachts-Puzzleteile als ERC-721 auf Base. Jeder Mint lässt ein
-            weiteres Ornament live am Baum aufleuchten — bis zur goldenen Spitze{" "}
-            <strong className="text-amber-300">#500</strong>!
+            {isDe ? (
+              <>
+                500 einzigartige Neon-Weihnachts-Puzzleteile als ERC-721 auf Base. Jeder Mint lässt
+                ein weiteres Ornament live am Baum aufleuchten — bis zur goldenen Spitze{" "}
+                <strong className="text-amber-300">#500</strong>!
+              </>
+            ) : (
+              <>
+                500 unique neon Christmas puzzle pieces as ERC-721s on Base. Every mint lights up
+                the next ornament live on the community tree — all the way to the Golden Star{" "}
+                <strong className="text-amber-300">#500</strong>!
+              </>
+            )}
           </p>
 
           {/* Live Telemetry & Visitor Counter Strip */}
@@ -148,19 +160,20 @@ export function TreeExperience() {
             <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-500/25 bg-slate-900/80 px-3.5 py-1.5 font-mono text-slate-200">
               👁️{" "}
               <strong className="text-cyan-300">
-                {views ? views.total_views.toLocaleString("de-DE") : "…"}
+                {views ? views.total_views.toLocaleString(isDe ? "de-DE" : "en-US") : "…"}
               </strong>{" "}
-              Aufrufe
+              {isDe ? "Aufrufe" : "Views"}
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-purple-500/25 bg-slate-900/80 px-3.5 py-1.5 font-mono text-slate-200">
               👥{" "}
               <strong className="text-purple-300">
-                {views ? views.unique_visitors.toLocaleString("de-DE") : "…"}
+                {views ? views.unique_visitors.toLocaleString(isDe ? "de-DE" : "en-US") : "…"}
               </strong>{" "}
-              Besucher
+              {isDe ? "Besucher" : "Visitors"}
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-slate-900/80 px-3.5 py-1.5 font-mono text-slate-200">
-              💰 <strong className="text-emerald-300">{cumulativeRevenueEth} ETH</strong> Gesamtumsatz
+              💰 <strong className="text-emerald-300">{cumulativeRevenueEth} ETH</strong>{" "}
+              {isDe ? "Gesamtumsatz" : "Total Volume"}
             </span>
           </div>
         </div>

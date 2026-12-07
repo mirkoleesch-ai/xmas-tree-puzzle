@@ -22,6 +22,7 @@ import {
   XMAS_TREE_ABI,
   formatEthDisplay,
 } from "@/lib/contract";
+import { useLang } from "@/lib/i18n";
 import { getPieceTraits } from "@/lib/treeData";
 
 interface MintBoxProps {
@@ -30,25 +31,32 @@ interface MintBoxProps {
   onMintSuccess: (mintedTokenId: number | null) => void;
 }
 
-function getFriendlyError(err: Error | null): string | null {
+function getFriendlyError(err: Error | null, isDe: boolean): string | null {
   if (!err) return null;
   const msg = err.message || String(err);
   if (/user rejected|user denied|rejected the request/i.test(msg)) {
-    return "Transaktion in der Wallet abgebrochen.";
+    return isDe ? "Transaktion in der Wallet abgebrochen." : "Transaction rejected in wallet.";
   }
   if (/insufficient funds/i.test(msg)) {
-    return `Nicht genug ETH auf ${TARGET_CHAIN.name} für Mint-Preis + Gas.`;
+    return isDe
+      ? `Nicht genug ETH auf ${TARGET_CHAIN.name} für Mint-Preis + Gas.`
+      : `Insufficient ETH on ${TARGET_CHAIN.name} for mint price + gas.`;
   }
   if (/MaxSupplyReached/i.test(msg)) {
-    return "Alle 500 Puzzleteile wurden bereits gemintet!";
+    return isDe
+      ? "Alle 500 Puzzleteile wurden bereits gemintet!"
+      : "All 500 puzzle pieces have been minted!";
   }
   if (/InsufficientPayment/i.test(msg)) {
-    return "Der Preis ist gerade gestiegen — bitte klicke erneut auf Mint, um den aktuellen Preis zu laden.";
+    return isDe
+      ? "Der Preis ist gerade gestiegen — bitte klicke erneut auf Mint, um den aktuellen Preis zu laden."
+      : "Price just stepped up — please click Mint again to load the latest live price.";
   }
   return msg.length > 160 ? `${msg.slice(0, 160)}…` : msg;
 }
 
 export function MintBox({ mintedCount, currentPriceWei, onMintSuccess }: MintBoxProps) {
+  const { isDe } = useLang();
   const { isConnected } = useAccount();
   const activeChainId = useChainId();
   const { openConnectModal } = useConnectModal();
@@ -147,7 +155,7 @@ export function MintBox({ mintedCount, currentPriceWei, onMintSuccess }: MintBox
     [mintedTokenId]
   );
 
-  const errorText = getFriendlyError(writeError || receiptError);
+  const errorText = getFriendlyError(writeError || receiptError, isDe);
 
   function handleMintClick() {
     if (!IS_CONTRACT_CONFIGURED) return;
@@ -172,12 +180,16 @@ export function MintBox({ mintedCount, currentPriceWei, onMintSuccess }: MintBox
   }
 
   const shareText = mintedTokenId
-    ? `🎄 Ich habe gerade Puzzleteil #${mintedTokenId}/500 (${mintedTraits?.rarity ?? ""} ${mintedTraits?.shape.labelDe ?? ""}) bei "The Growing Christmas Tree" (XMAS26) auf Base gemintet! Der Baum leuchtet weiter ✨`
-    : `🎄 Ich lasse "The Growing Christmas Tree" (XMAS26) auf Base weiter aufleuchten!`;
+    ? isDe
+      ? `🎄 Ich habe gerade Puzzleteil #${mintedTokenId}/500 (${mintedTraits?.rarity ?? ""} ${mintedTraits?.shape.labelDe ?? ""}) bei "The Growing Christmas Tree" (XMAS26) auf Base gemintet! Der Baum leuchtet weiter ✨`
+      : `🎄 Just minted Puzzle Piece #${mintedTokenId}/500 (${mintedTraits?.rarity ?? ""} ${mintedTraits?.shape.name ?? ""}) on "The Growing Christmas Tree" (XMAS26) on @base! Lighting up the tree ✨`
+    : isDe
+    ? `🎄 Ich lasse "The Growing Christmas Tree" (XMAS26) auf Base weiter aufleuchten!`
+    : `🎄 Lighting up "The Growing Christmas Tree" (XMAS26) on @base!`;
 
-  const xShareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(
+  const xShareUrl = `https://x.com/intent/post?text=${encodeURIComponent(
     shareText
-  )}&url=${encodeURIComponent(typeof window !== "undefined" ? window.location.href : "")}`;
+  )}&url=${encodeURIComponent(typeof window !== "undefined" ? window.location.href : "https://xmas.baseguard402.xyz")}`;
 
   async function handleCopyDiscordShare() {
     try {
@@ -199,7 +211,8 @@ export function MintBox({ mintedCount, currentPriceWei, onMintSuccess }: MintBox
           ⚡ 1-Click Base Mint
         </span>
         <span className="font-mono text-xs text-slate-400">
-          Nächstes Teil: <strong className="text-white">#{nextTokenEstimate}</strong>
+          {isDe ? "Nächstes Teil:" : "Next Piece:"}{" "}
+          <strong className="text-white">#{nextTokenEstimate}</strong>
         </span>
       </div>
 
@@ -208,7 +221,7 @@ export function MintBox({ mintedCount, currentPriceWei, onMintSuccess }: MintBox
         <div className="flex items-end justify-between gap-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Aktueller Live-Preis
+              {isDe ? "Aktueller Live-Preis" : "Current Live Price"}
             </p>
             <p className="mt-1 font-mono text-3xl font-black tracking-tight text-white sm:text-4xl">
               {isSoldOut ? (
@@ -223,7 +236,9 @@ export function MintBox({ mintedCount, currentPriceWei, onMintSuccess }: MintBox
           </div>
           {!isSoldOut && (
             <div className="text-right">
-              <p className="text-[11px] uppercase tracking-wider text-slate-400">Danach</p>
+              <p className="text-[11px] uppercase tracking-wider text-slate-400">
+                {isDe ? "Danach" : "Next"}
+              </p>
               <p className="font-mono text-sm font-bold text-amber-300">{nextPriceEth} ETH</p>
             </div>
           )}
@@ -234,21 +249,45 @@ export function MintBox({ mintedCount, currentPriceWei, onMintSuccess }: MintBox
           <div className="mt-3 flex items-center gap-2 rounded-xl border border-amber-400/25 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
             <span aria-hidden="true">📈</span>
             <span>
-              <strong>One-Way Dynamic Pricing:</strong> Nach diesem Kauf steigt der Preis automatisch um{" "}
-              <strong className="font-mono text-amber-300">+0.00005 ETH</strong>!
+              {isDe ? (
+                <>
+                  <strong>One-Way Dynamic Pricing:</strong> Nach diesem Kauf steigt der Preis
+                  automatisch um <strong className="font-mono text-amber-300">+0.00005 ETH</strong>!
+                </>
+              ) : (
+                <>
+                  <strong>One-Way Dynamic Pricing:</strong> Price steps up automatically by{" "}
+                  <strong className="font-mono text-amber-300">+0.00005 ETH</strong> after every
+                  mint!
+                </>
+              )}
             </span>
           </div>
         )}
       </div>
 
-      {/* Live Bonus Airdrop Urgency Banner (#4-#13 Nikolaus / #491-#500 Golden Cyber-Angel) */}
+      {/* Live Bonus Airdrop Urgency Banner (#4-#13 Santa / #491-#500 Golden Cyber-Angel) */}
       {!isSoldOut && mintedCount < 13 && (
         <div className="flex items-center gap-2.5 rounded-2xl border border-rose-400/45 bg-gradient-to-r from-rose-500/20 via-fuchsia-500/15 to-amber-500/15 px-3.5 py-2.5 text-xs text-rose-100">
           <span className="text-lg" aria-hidden="true">🎅</span>
           <span>
-            <strong className="text-amber-300">2-für-1 NIKOLAUS-AKTION:</strong> Noch{" "}
-            <strong className="font-mono text-white">{13 - Math.max(3, mintedCount)} / 10</strong>{" "}
-            gratis <strong>Cyber Neon-Nikolaus</strong> Bonus-NFTs für Teile #4–#13!
+            {isDe ? (
+              <>
+                <strong className="text-amber-300">2-für-1 NIKOLAUS-AKTION:</strong> Noch{" "}
+                <strong className="font-mono text-white">
+                  {13 - Math.max(3, mintedCount)} / 10
+                </strong>{" "}
+                gratis <strong>Cyber Neon-Nikolaus</strong> Bonus-NFTs für Teile #4–#13!
+              </>
+            ) : (
+              <>
+                <strong className="text-amber-300">2-FOR-1 SANTA PROMO LIVE:</strong>{" "}
+                <strong className="font-mono text-white">
+                  {13 - Math.max(3, mintedCount)} / 10
+                </strong>{" "}
+                FREE <strong>Cyber Neon-Santa</strong> Bonus NFTs left for pieces #4–#13!
+              </>
+            )}
           </span>
         </div>
       )}
@@ -256,9 +295,19 @@ export function MintBox({ mintedCount, currentPriceWei, onMintSuccess }: MintBox
         <div className="flex items-center gap-2.5 rounded-2xl border border-amber-400/55 bg-gradient-to-r from-amber-500/25 via-yellow-500/15 to-emerald-500/15 px-3.5 py-2.5 text-xs text-amber-100">
           <span className="text-lg" aria-hidden="true">👑</span>
           <span>
-            <strong className="text-amber-300">FINALE-TROPHÄE LIVE:</strong> Noch{" "}
-            <strong className="font-mono text-white">{500 - mintedCount} / 10</strong> gratis{" "}
-            <strong>Golden Cyber-Angel</strong> Bonus-NFTs für die Baum-Vollender #491–#500!
+            {isDe ? (
+              <>
+                <strong className="text-amber-300">FINALE-TROPHÄE LIVE:</strong> Noch{" "}
+                <strong className="font-mono text-white">{500 - mintedCount} / 10</strong> gratis{" "}
+                <strong>Golden Cyber-Angel</strong> Bonus-NFTs für die Baum-Vollender #491–#500!
+              </>
+            ) : (
+              <>
+                <strong className="text-amber-300">FINALE TROPHY LIVE:</strong>{" "}
+                <strong className="font-mono text-white">{500 - mintedCount} / 10</strong> FREE{" "}
+                <strong>Golden Cyber-Angel</strong> Bonus NFTs left for pieces #491–#500!
+              </>
+            )}
           </span>
         </div>
       )}
@@ -266,21 +315,19 @@ export function MintBox({ mintedCount, currentPriceWei, onMintSuccess }: MintBox
       {/* Referral Invite Badge (when arriving via ?ref=0x...) */}
       {referrer && (
         <div className="rounded-xl border border-fuchsia-400/30 bg-fuchsia-500/10 px-3.5 py-2 text-xs text-fuchsia-200">
-          🧝 Eingeladen von{" "}
+          🧝 {isDe ? "Eingeladen von" : "Invited by"}{" "}
           <code className="font-mono font-bold text-fuchsia-300">
             {referrer.slice(0, 6)}…{referrer.slice(-4)}
           </code>{" "}
-          (zählt für das Weihnachts-Elf-Programm!)
+          {isDe ? "(zählt für das Weihnachts-Elf-Programm!)" : "(counts for the Christmas Elf role!)"}
         </div>
       )}
 
       {/* Demo Warning if Contract Address Not Yet Set */}
       {!IS_CONTRACT_CONFIGURED && (
         <div className="rounded-xl border border-amber-400/35 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-200">
-          ⚠️ <strong>Vorschau-Modus:</strong> Trage nach dem Deploy deine{" "}
-          <code className="font-mono text-amber-300">NEXT_PUBLIC_CONTRACT_ADDRESS</code> in{" "}
-          <code className="font-mono text-amber-300">frontend/.env.local</code> ein, um Live-Mints auf{" "}
-          {TARGET_CHAIN.name} zu aktivieren.
+          ⚠️ <strong>{isDe ? "Vorschau-Modus:" : "Preview Mode:"}</strong>{" "}
+          <code className="font-mono text-amber-300">NEXT_PUBLIC_CONTRACT_ADDRESS</code> not set.
         </div>
       )}
 
@@ -292,7 +339,7 @@ export function MintBox({ mintedCount, currentPriceWei, onMintSuccess }: MintBox
           rel="noopener noreferrer"
           className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-300 px-6 py-4 text-center text-base font-extrabold text-slate-950 shadow-neon-gold transition hover:brightness-110"
         >
-          🏆 Kollektion auf OpenSea ansehen
+          {isDe ? "🏆 Kollektion auf OpenSea ansehen" : "🏆 View Collection on OpenSea"}
         </a>
       ) : isWrongNetwork ? (
         <button
@@ -304,10 +351,10 @@ export function MintBox({ mintedCount, currentPriceWei, onMintSuccess }: MintBox
           {isSwitching ? (
             <>
               <span className="h-5 w-5 animate-spin rounded-full border-2 border-slate-950 border-t-transparent" />
-              Wechsle zu {TARGET_CHAIN.name}…
+              {isDe ? `Wechsle zu ${TARGET_CHAIN.name}…` : `Switching to ${TARGET_CHAIN.name}…`}
             </>
           ) : (
-            <>🔄 Auf {TARGET_CHAIN.name} wechseln</>
+            <>{isDe ? `🔄 Auf ${TARGET_CHAIN.name} wechseln` : `🔄 Switch to ${TARGET_CHAIN.name}`}</>
           )}
         </button>
       ) : (
@@ -320,17 +367,25 @@ export function MintBox({ mintedCount, currentPriceWei, onMintSuccess }: MintBox
           {isSigning ? (
             <>
               <span className="h-5 w-5 animate-spin rounded-full border-2 border-slate-950 border-t-transparent" />
-              In Wallet bestätigen…
+              {isDe ? "In Wallet bestätigen…" : "Confirm in Wallet…"}
             </>
           ) : isConfirming ? (
             <>
               <span className="h-5 w-5 animate-spin rounded-full border-2 border-slate-950 border-t-transparent" />
-              Wird auf Base bestätigt…
+              {isDe ? "Wird auf Base bestätigt…" : "Confirming on Base…"}
             </>
           ) : !isConnected ? (
-            <>🔗 Wallet verbinden & Teil #{nextTokenEstimate} minten</>
+            <>
+              {isDe
+                ? `🔗 Wallet verbinden & Teil #${nextTokenEstimate} minten`
+                : `🔗 Connect Wallet & Mint Piece #${nextTokenEstimate}`}
+            </>
           ) : (
-            <>🎄 Puzzleteil jetzt minten ({currentPriceEth} ETH)</>
+            <>
+              {isDe
+                ? `🎄 Puzzleteil jetzt minten (${currentPriceEth} ETH)`
+                : `🎄 Mint Puzzle Piece (${currentPriceEth} ETH)`}
+            </>
           )}
         </button>
       )}
@@ -338,14 +393,14 @@ export function MintBox({ mintedCount, currentPriceWei, onMintSuccess }: MintBox
       {/* Pending Tx Link */}
       {txHash && isConfirming && (
         <p className="text-center text-xs text-cyan-300">
-          Transaktion gesendet —{" "}
+          {isDe ? "Transaktion gesendet — " : "Transaction submitted — "}
           <a
             href={`${EXPLORER_BASE_URL}/tx/${txHash}`}
             target="_blank"
             rel="noopener noreferrer"
             className="underline hover:text-white"
           >
-            Live auf BaseScan verfolgen ↗
+            {isDe ? "Live auf BaseScan verfolgen ↗" : "Track live on BaseScan ↗"}
           </a>
         </p>
       )}
@@ -363,15 +418,19 @@ export function MintBox({ mintedCount, currentPriceWei, onMintSuccess }: MintBox
           <p className="text-base font-extrabold text-emerald-300">
             🎉{" "}
             {mintedTokenId
-              ? `Du hast Teil #${mintedTokenId} ergattert!`
-              : "Dein Weihnachts-Puzzleteil wurde erfolgreich gemintet!"}
+              ? isDe
+                ? `Du hast Teil #${mintedTokenId} ergattert!`
+                : `You claimed Piece #${mintedTokenId}!`
+              : isDe
+              ? "Dein Weihnachts-Puzzleteil wurde erfolgreich gemintet!"
+              : "Your Christmas Puzzle Piece has been minted!"}
           </p>
           {mintedTraits && (
             <p className="mt-1 text-xs text-slate-200">
-              Trait-Vorschau:{" "}
+              {isDe ? "Trait-Vorschau:" : "Trait Preview:"}{" "}
               <strong className="text-amber-300">{mintedTraits.rarity}</strong> ·{" "}
-              {mintedTraits.shape.labelDe} in <em>{mintedTraits.palette.name}</em> (
-              {mintedTraits.tier})
+              {isDe ? mintedTraits.shape.labelDe : mintedTraits.shape.name} in{" "}
+              <em>{mintedTraits.palette.name}</em> ({mintedTraits.tier})
             </p>
           )}
           <div className="mt-3 flex flex-wrap gap-2">
@@ -389,14 +448,20 @@ export function MintBox({ mintedCount, currentPriceWei, onMintSuccess }: MintBox
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:border-cyan-400/60"
             >
-              𝕏 Auf X teilen
+              {isDe ? "𝕏 Auf X teilen" : "𝕏 Share on X"}
             </a>
             <button
               type="button"
               onClick={handleCopyDiscordShare}
               className="inline-flex items-center gap-1 rounded-xl border border-indigo-400/40 bg-indigo-500/20 px-3 py-1.5 text-xs font-semibold text-indigo-200 hover:bg-indigo-500/30"
             >
-              {copiedDiscord ? "✅ Für Discord kopiert!" : "💬 Für Discord kopieren"}
+              {copiedDiscord
+                ? isDe
+                  ? "✅ Für Discord kopiert!"
+                  : "✅ Copied for Discord!"
+                : isDe
+                ? "💬 Für Discord kopieren"
+                : "💬 Copy for Discord"}
             </button>
           </div>
         </div>
@@ -404,8 +469,16 @@ export function MintBox({ mintedCount, currentPriceWei, onMintSuccess }: MintBox
 
       {/* Trust Micro-Footer */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-3 text-[11px] text-slate-400">
-        <span>✅ ERC-721 Unikat auf {TARGET_CHAIN.name}</span>
-        <span>⚡ Überzahlungen automatisch erstattet</span>
+        <span>
+          {isDe
+            ? `✅ ERC-721 Unikat auf ${TARGET_CHAIN.name}`
+            : `✅ Verified ERC-721 on ${TARGET_CHAIN.name}`}
+        </span>
+        <span>
+          {isDe
+            ? "⚡ Überzahlungen automatisch erstattet"
+            : "⚡ Overpayments refunded automatically"}
+        </span>
       </div>
     </div>
   );

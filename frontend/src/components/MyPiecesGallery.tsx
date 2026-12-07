@@ -9,6 +9,7 @@ import {
   TARGET_CHAIN,
   XMAS_TREE_ABI,
 } from "@/lib/contract";
+import { useLang } from "@/lib/i18n";
 import { getPieceTraits, type PieceTraits } from "@/lib/treeData";
 
 interface MyPiecesGalleryProps {
@@ -76,6 +77,7 @@ function MiniPieceBadge({ piece }: { piece: PieceTraits }) {
 }
 
 export function MyPiecesGallery({ onOwnedIdsLoaded, refreshKey = 0 }: MyPiecesGalleryProps) {
+  const { isDe } = useLang();
   const { address, isConnected } = useAccount();
 
   const { data: balanceRaw, isLoading: isLoadingBalance } = useReadContract({
@@ -129,16 +131,32 @@ export function MyPiecesGallery({ onOwnedIdsLoaded, refreshKey = 0 }: MyPiecesGa
       <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
         <div>
           <h2 className="text-2xl font-extrabold tracking-tight text-white">
-            🧩 Meine Puzzleteile
+            {isDe ? "🧩 Meine Puzzleteile" : "🧩 My Puzzle Pieces"}
           </h2>
           <p className="mt-1 text-sm text-slate-400">
-            On-Chain verifiziert direkt aus deiner verbundenen Base-Wallet via{" "}
-            <code className="font-mono text-cyan-300">ERC721Enumerable</code>.
+            {isDe ? (
+              <>
+                On-Chain verifiziert direkt aus deiner verbundenen Base-Wallet via{" "}
+                <code className="font-mono text-cyan-300">ERC721Enumerable</code>.
+              </>
+            ) : (
+              <>
+                Verified live on-chain from your connected Base wallet via{" "}
+                <code className="font-mono text-cyan-300">ERC721Enumerable</code>.
+              </>
+            )}
           </p>
         </div>
         {isConnected && IS_CONTRACT_CONFIGURED && (
           <span className="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 font-mono text-xs font-bold text-cyan-200">
-            {balance} {balance === 1 ? "Teil" : "Teile"} im Besitz
+            {balance}{" "}
+            {isDe
+              ? balance === 1
+                ? "Teil im Besitz"
+                : "Teile im Besitz"
+              : balance === 1
+              ? "Piece Owned"
+              : "Pieces Owned"}
           </span>
         )}
       </div>
@@ -146,13 +164,14 @@ export function MyPiecesGallery({ onOwnedIdsLoaded, refreshKey = 0 }: MyPiecesGa
       {!isConnected ? (
         <div className="rounded-3xl border border-slate-800 bg-slate-950/60 p-8 text-center">
           <p className="text-sm text-slate-300">
-            Verbinde oben rechts deine Wallet (MetaMask, Coinbase Smart Wallet, Phantom oder
-            WalletConnect), um deine gesammelten Weihnachts-Puzzleteile hier zu sehen.
+            {isDe
+              ? "Verbinde oben rechts deine Wallet (MetaMask, Coinbase Wallet, Phantom oder WalletConnect), um deine gesammelten Weihnachts-Puzzleteile hier zu sehen."
+              : "Connect your wallet above (MetaMask, Coinbase Wallet, Phantom, or WalletConnect) to view your collected Christmas puzzle pieces here."}
           </p>
         </div>
       ) : !IS_CONTRACT_CONFIGURED ? (
         <div className="rounded-3xl border border-slate-800 bg-slate-950/60 p-8 text-center text-sm text-slate-400">
-          Wallet verbunden — sobald <code className="font-mono text-amber-300">NEXT_PUBLIC_CONTRACT_ADDRESS</code> gesetzt ist, erscheinen deine geminteten Puzzleteile hier automatisch.
+          Wallet connected — set <code className="font-mono text-amber-300">NEXT_PUBLIC_CONTRACT_ADDRESS</code>.
         </div>
       ) : isLoadingBalance || isLoadingIds ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -166,8 +185,17 @@ export function MyPiecesGallery({ onOwnedIdsLoaded, refreshKey = 0 }: MyPiecesGa
       ) : ownedTokenIds.length === 0 ? (
         <div className="rounded-3xl border border-slate-800 bg-slate-950/60 p-8 text-center">
           <p className="text-sm text-slate-300">
-            Deine Wallet hält noch <strong>0 Puzzleteile</strong>. Sichere dir oben mit 1 Klick dein
-            erstes Neon-Ornament für den Baum! 🎄
+            {isDe ? (
+              <>
+                Deine Wallet hält noch <strong>0 Puzzleteile</strong>. Sichere dir oben mit 1 Klick
+                dein erstes Neon-Ornament für den Baum! 🎄
+              </>
+            ) : (
+              <>
+                Your wallet holds <strong>0 puzzle pieces</strong> yet. Mint your first neon
+                ornament above in 1 click! 🎄
+              </>
+            )}
           </p>
         </div>
       ) : (
@@ -202,11 +230,11 @@ export function MyPiecesGallery({ onOwnedIdsLoaded, refreshKey = 0 }: MyPiecesGa
                     </span>
                   </div>
                   <p className="mt-1 truncate text-sm font-semibold text-slate-200">
-                    {piece.shape.labelDe} · {piece.palette.name}
+                    {isDe ? piece.shape.labelDe : piece.shape.name} · {piece.palette.name}
                   </p>
                   <p className="mt-0.5 text-xs text-slate-400">{piece.tier}</p>
                   <p className="mt-2 text-xs font-semibold text-cyan-300 group-hover:underline">
-                    Auf OpenSea ansehen ↗
+                    {isDe ? "Auf OpenSea ansehen ↗" : "View on OpenSea ↗"}
                   </p>
                 </div>
               </a>
