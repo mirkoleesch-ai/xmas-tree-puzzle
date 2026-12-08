@@ -10,12 +10,14 @@ const { getConfig } = require("./config");
 const { XmasTreeContractClient } = require("./contract");
 const { createBonusAirdropper } = require("./bonusAirdropper");
 const { startMintListener } = require("./listeners/mintListener");
+const { startDailyPromoScheduler } = require("./dailyPromo");
 
 const treeCommand = require("./commands/tree");
 const mintCommand = require("./commands/mint");
 const myPiecesCommand = require("./commands/my-pieces");
 const topServersCommand = require("./commands/top-servers");
 const inviteCommand = require("./commands/invite");
+const promoCommand = require("./commands/promo");
 
 async function main() {
   const config = getConfig({ requireDiscord: true });
@@ -30,11 +32,12 @@ async function main() {
   });
 
   const commands = new Collection();
-  for (const cmd of [treeCommand, mintCommand, myPiecesCommand, topServersCommand, inviteCommand]) {
+  for (const cmd of [treeCommand, mintCommand, myPiecesCommand, topServersCommand, inviteCommand, promoCommand]) {
     commands.set(cmd.data.name, cmd);
   }
 
   let mintListener = null;
+  let dailyPromoScheduler = null;
 
   client.once(Events.ClientReady, async (readyClient) => {
     console.log(`[Bot] Logged in as ${readyClient.user.tag}`);
@@ -57,6 +60,11 @@ async function main() {
       contractClient,
       config,
       bonusAirdropper,
+    });
+    dailyPromoScheduler = startDailyPromoScheduler({
+      discordClient: readyClient,
+      contractClient,
+      config,
     });
   });
 
@@ -81,6 +89,7 @@ async function main() {
 
   async function shutdown(signal) {
     console.log(`\n[Bot] Received ${signal}, shutting down cleanly...`);
+    if (dailyPromoScheduler) dailyPromoScheduler.stop();
     if (mintListener) await mintListener.stop();
     await contractClient.close();
     client.destroy();

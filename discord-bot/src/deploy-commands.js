@@ -12,6 +12,7 @@ const mintCmd = require("./commands/mint");
 const myPiecesCmd = require("./commands/my-pieces");
 const topServersCmd = require("./commands/top-servers");
 const inviteCmd = require("./commands/invite");
+const promoCmd = require("./commands/promo");
 
 async function main() {
   const config = getConfig({ requireDiscord: true });
@@ -21,6 +22,7 @@ async function main() {
     myPiecesCmd.data.toJSON(),
     topServersCmd.data.toJSON(),
     inviteCmd.data.toJSON(),
+    promoCmd.data.toJSON(),
   ];
 
   const rest = new REST({ version: "10" }).setToken(config.discordToken);

@@ -49,6 +49,10 @@ function getConfig({ requireDiscord = true } = {}) {
     bonusAirdropEnabled: String(process.env.BONUS_AIRDROP_ENABLED || "false").trim().toLowerCase() === "true",
     bonusAirdropperPrivateKey: (process.env.BONUS_AIRDROPPER_PRIVATE_KEY || "").trim(),
     bonusMinGasEth: Math.max(0.00005, Number(process.env.BONUS_MIN_GAS_ETH) || 0.0002),
+    dailyPromoEnabled: String(process.env.DAILY_PROMO_ENABLED ?? "true").trim().toLowerCase() !== "false",
+    dailyPromoHourUtc: Number.isInteger(Number(process.env.DAILY_PROMO_HOUR_UTC))
+      ? Math.max(0, Math.min(23, Number(process.env.DAILY_PROMO_HOUR_UTC)))
+      : 17, // 18:00 CET
   };
 
   if (requireDiscord) {

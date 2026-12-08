@@ -1,0 +1,29 @@
+{
+  "miniapp": {
+    "version": "1",
+    "name": "XMAS26 Tree",
+    "homeUrl": "https://xmas.baseguard402.xyz",
+    "iconUrl": "https://xmas.baseguard402.xyz/icon.png",
+    "splashImageUrl": "https://xmas.baseguard402.xyz/splash.png",
+    "splashBackgroundColor": "#040712",
+    "subtitle": "500-Piece Neon Tree on Base",
+    "description": "Mint 1 of 500 unique neon Christmas Tree puzzle pieces on Base. Every mint lights up the live community tree with automated 24/7 Cyber Neon-Santa and Golden Cyber-Angel bonus NFT airdrops.",
+    "primaryCategory": "art-creativity",
+    "tags": ["base", "nft", "christmas", "art", "onchain"],
+    "heroImageUrl": "https://xmas.baseguard402.xyz/opengraph-image",
+    "tagline": "Light up the Base tree",
+    "ogTitle": "XMAS26 — The Growing Christmas Tree",
+    "ogDescription": "500 interactive ERC-721 puzzle pieces on Base with automated 2-for-1 Cyber Neon-Santa & Golden Cyber-Angel bonus airdrops.",
+    "ogImageUrl": "https://xmas.baseguard402.xyz/opengraph-image"
+  },
+  "frame": {
+    "version": "1",
+    "name": "XMAS26 Tree",
+    "homeUrl": "https://xmas.baseguard402.xyz",
+    "iconUrl": "https://xmas.baseguard402.xyz/icon.png",
+    "imageUrl": "https://xmas.baseguard402.xyz/opengraph-image",
+    "buttonTitle": "🎄 Mint Piece on Base",
+    "splashImageUrl": "https://xmas.baseguard402.xyz/splash.png",
+    "splashBackgroundColor": "#040712"
+  }
+}

@@ -7,6 +7,7 @@ import { BonusShowcase } from "@/components/BonusShowcase";
 import { CommunityPulse } from "@/components/CommunityPulse";
 import { CountdownTimer } from "@/components/CountdownTimer";
 import { FaqSection } from "@/components/FaqSection";
+import { GiftPieceCard } from "@/components/GiftPieceCard";
 import { Header } from "@/components/Header";
 import { LiveTreeCanvas } from "@/components/LiveTreeCanvas";
 import { MintBox } from "@/components/MintBox";
@@ -201,6 +202,15 @@ export function TreeExperience() {
 
       {/* Live Mint Feed & Top Collectors Leaderboard */}
       <CommunityPulse mintedCount={liveTotalSupply} refreshKey={refreshKey} />
+
+      {/* Gift a Piece to a Friend (1-Click ERC-721 Transfer + Gift Card Message) */}
+      <GiftPieceCard
+        ownedTokenIds={ownedIds}
+        onGiftSuccess={() => {
+          setRefreshKey((k) => k + 1);
+          refetch();
+        }}
+      />
 
       {/* Connected Wallet Piece Gallery */}
       <MyPiecesGallery onOwnedIdsLoaded={setOwnedIds} refreshKey={refreshKey} />

@@ -6,16 +6,31 @@ import "./globals.css";
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL || "https://xmas.baseguard402.xyz";
 
-const farcasterFrameEmbed = JSON.stringify({
-  version: "next",
+const farcasterMiniAppEmbed = JSON.stringify({
+  version: "1",
   imageUrl: `${siteUrl}/opengraph-image`,
   button: {
-    title: "🎄 Mint Puzzle Piece on Base",
+    title: "🎄 Mint Piece on Base",
+    action: {
+      type: "launch_miniapp",
+      name: "XMAS26 Tree",
+      url: siteUrl,
+      splashImageUrl: `${siteUrl}/splash.png`,
+      splashBackgroundColor: "#040712",
+    },
+  },
+});
+
+const farcasterFrameEmbed = JSON.stringify({
+  version: "1",
+  imageUrl: `${siteUrl}/opengraph-image`,
+  button: {
+    title: "🎄 Mint Piece on Base",
     action: {
       type: "launch_frame",
       name: "XMAS26 Tree",
       url: siteUrl,
-      splashImageUrl: `${siteUrl}/opengraph-image`,
+      splashImageUrl: `${siteUrl}/splash.png`,
       splashBackgroundColor: "#040712",
     },
   },
@@ -49,8 +64,8 @@ export const metadata: Metadata = {
       "500 pieces. 1 living Christmas Tree on Base. Mint now & unlock limited Cyber Neon-Santa (1/10) Bonus NFTs!",
   },
   other: {
+    "fc:miniapp": farcasterMiniAppEmbed,
     "fc:frame": farcasterFrameEmbed,
-    "fc:miniapp": farcasterFrameEmbed,
   },
 };
 
