@@ -33,9 +33,10 @@ const baseSepoliaTransports = [
   http("https://sepolia.base.org", { timeout: 8_000, retryCount: 1 }),
 ];
 
-const projectId =
-  (process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID || "").trim() ||
-  "ea50eae49df59099fac9aff6ea5f1abf";
+const rawProjectId = (process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID || "").trim();
+const projectId = /^[0-9a-f]{32}$/i.test(rawProjectId)
+  ? rawProjectId
+  : "ea50eae49df59099fac9aff6ea5f1abf";
 
 const orderedChains =
   TARGET_CHAIN.id === baseSepolia.id
