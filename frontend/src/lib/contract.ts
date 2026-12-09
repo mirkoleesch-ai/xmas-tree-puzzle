@@ -13,13 +13,18 @@ const rawChainId = Number(process.env.NEXT_PUBLIC_CHAIN_ID || "8453");
 export const TARGET_CHAIN = rawChainId === baseSepolia.id ? baseSepolia : base;
 export const IS_TESTNET = TARGET_CHAIN.id === baseSepolia.id;
 
-const rawAddress = (process.env.NEXT_PUBLIC_CONTRACT_ADDRESS || "").trim();
-const isValidHexAddress = /^0x[a-fA-F0-9]{40}$/.test(rawAddress) && !/^0x0{40}$/.test(rawAddress);
+export const DEFAULT_MAINNET_CONTRACT: Address = "0x9956a21bdCD9A7EEa1bab89d81D14aaE65D3Cb72";
 
-export const IS_CONTRACT_CONFIGURED = isValidHexAddress;
-export const CONTRACT_ADDRESS: Address = isValidHexAddress
+const rawAddress = (process.env.NEXT_PUBLIC_CONTRACT_ADDRESS || "").trim();
+const envIsValid = /^0x[a-fA-F0-9]{40}$/.test(rawAddress) && !/^0x0{40}$/.test(rawAddress);
+const resolvedAddress: Address = envIsValid
   ? (rawAddress as Address)
-  : "0x0000000000000000000000000000000000000000";
+  : !IS_TESTNET
+    ? DEFAULT_MAINNET_CONTRACT
+    : "0x0000000000000000000000000000000000000000";
+
+export const IS_CONTRACT_CONFIGURED = !/^0x0{40}$/.test(resolvedAddress);
+export const CONTRACT_ADDRESS: Address = resolvedAddress;
 
 export const EXPLORER_BASE_URL = IS_TESTNET
   ? "https://sepolia.basescan.org"

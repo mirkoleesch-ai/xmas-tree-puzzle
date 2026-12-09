@@ -25,30 +25,48 @@ import {
   XMAS_TREE_ABI,
 } from "@/lib/contract";
 import { useLang } from "@/lib/i18n";
+import { buildFallbackTreeStats, type LiveTreeStats } from "@/lib/liveStats";
 
-const DEMO_MINTED_COUNT = 42;
-const DEMO_PRICE_WEI = parseEther(
-  (BASE_PRICE_ETH + DEMO_MINTED_COUNT * PRICE_STEP_ETH).toFixed(5)
-);
+interface TreeExperienceProps {
+  initialStats?: LiveTreeStats;
+}
 
-export function TreeExperience() {
+export function TreeExperience({ initialStats }: TreeExperienceProps) {
   const { t, numberLocale } = useLang();
   const [ownedIds, setOwnedIds] = useState<number[]>([]);
   const [highlightTokenId, setHighlightTokenId] = useState<number | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [views, setViews] = useState<{ total_views: number; unique_visitors: number; today_views: number } | null>(null);
+  const [serverStats, setServerStats] = useState<LiveTreeStats>(
+    () => initialStats ?? buildFallbackTreeStats()
+  );
   const countedRef = useRef(false);
 
-  useEffect(() => {
-    if (countedRef.current) return;
-    countedRef.current = true;
-    fetch("/api/views", { method: "POST" })
+  const fetchServerStats = useCallback(() => {
+    fetch("/api/tree-stats", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (d && typeof d.total_views === "number") setViews(d);
+      .then((d: LiveTreeStats | null) => {
+        if (d && typeof d.minted === "number" && typeof d.priceWei === "string") {
+          setServerStats(d);
+        }
       })
       .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (!countedRef.current) {
+      countedRef.current = true;
+      fetch("/api/views", { method: "POST" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (d && typeof d.total_views === "number") setViews(d);
+        })
+        .catch(() => {});
+    }
+    fetchServerStats();
+    const timer = setInterval(fetchServerStats, 15_000);
+    return () => clearInterval(timer);
+  }, [fetchServerStats]);
 
   const { data: contractReads, refetch } = useReadContracts({
     contracts: [
@@ -86,22 +104,25 @@ export function TreeExperience() {
   const liveTotalSupply =
     IS_CONTRACT_CONFIGURED && contractReads?.[0]?.status === "success"
       ? Number(contractReads[0].result as bigint)
-      : DEMO_MINTED_COUNT;
+      : serverStats.minted;
 
   const livePriceWei =
     IS_CONTRACT_CONFIGURED && contractReads?.[1]?.status === "success"
       ? (contractReads[1].result as bigint)
-      : DEMO_PRICE_WEI;
+      : BigInt(
+          serverStats.priceWei ||
+            parseEther((BASE_PRICE_ETH + liveTotalSupply * PRICE_STEP_ETH).toFixed(5)).toString()
+        );
 
   const isRevealed =
     IS_CONTRACT_CONFIGURED && contractReads?.[2]?.status === "success"
       ? Boolean(contractReads[2].result)
-      : false;
+      : serverStats.isRevealed;
 
   const revealTimestamp =
     IS_CONTRACT_CONFIGURED && contractReads?.[3]?.status === "success"
       ? Number(contractReads[3].result as bigint)
-      : REVEAL_TIMESTAMP;
+      : serverStats.revealTimestamp || REVEAL_TIMESTAMP;
 
   // Exact cumulative revenue from one-way linear pricing: sum_{i=0}^{N-1}(BASE + i*STEP)
   const cumulativeRevenueEth = (
@@ -114,8 +135,9 @@ export function TreeExperience() {
       if (mintedId) setHighlightTokenId(mintedId);
       setRefreshKey((k) => k + 1);
       refetch();
+      fetchServerStats();
     },
-    [refetch]
+    [refetch, fetchServerStats]
   );
 
   return (

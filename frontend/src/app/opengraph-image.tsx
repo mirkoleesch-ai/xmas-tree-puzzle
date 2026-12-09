@@ -1,15 +1,6 @@
 import { ImageResponse } from "next/og";
-import { createPublicClient, formatEther, http } from "viem";
-import { base, baseSepolia } from "wagmi/chains";
-import {
-  BASE_PRICE_ETH,
-  CONTRACT_ADDRESS,
-  IS_CONTRACT_CONFIGURED,
-  MAX_SUPPLY,
-  PRICE_STEP_ETH,
-  TARGET_CHAIN,
-  XMAS_TREE_ABI,
-} from "@/lib/contract";
+import { MAX_SUPPLY, TARGET_CHAIN } from "@/lib/contract";
+import { fetchLiveTreeStats } from "@/lib/liveStats";
 import { TREE_ROWS } from "@/lib/treeData";
 
 export const runtime = "nodejs";
@@ -19,43 +10,11 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 async function fetchLiveStats() {
-  if (!IS_CONTRACT_CONFIGURED) {
-    return {
-      minted: 42,
-      priceEth: (BASE_PRICE_ETH + 42 * PRICE_STEP_ETH).toFixed(5),
-    };
-  }
-  try {
-    const rpc =
-      TARGET_CHAIN.id === baseSepolia.id
-        ? process.env.NEXT_PUBLIC_BASE_SEPOLIA_RPC_URL || "https://sepolia.base.org"
-        : process.env.NEXT_PUBLIC_BASE_RPC_URL || "https://mainnet.base.org";
-    const client = createPublicClient({
-      chain: TARGET_CHAIN.id === baseSepolia.id ? baseSepolia : base,
-      transport: http(rpc),
-    });
-    const [supply, priceWei] = await Promise.all([
-      client.readContract({
-        address: CONTRACT_ADDRESS,
-        abi: XMAS_TREE_ABI,
-        functionName: "totalSupply",
-      }) as Promise<bigint>,
-      client.readContract({
-        address: CONTRACT_ADDRESS,
-        abi: XMAS_TREE_ABI,
-        functionName: "getCurrentPrice",
-      }) as Promise<bigint>,
-    ]);
-    return {
-      minted: Number(supply),
-      priceEth: Number(formatEther(priceWei)).toFixed(5),
-    };
-  } catch {
-    return {
-      minted: 3,
-      priceEth: (BASE_PRICE_ETH + 3 * PRICE_STEP_ETH).toFixed(5),
-    };
-  }
+  const stats = await fetchLiveTreeStats();
+  return {
+    minted: stats.minted,
+    priceEth: stats.priceEth,
+  };
 }
 
 const NEON_COLORS = ["#00F5FF", "#FF2EF5", "#00FF9C", "#FFD700", "#C084FC", "#FF2A6D"];

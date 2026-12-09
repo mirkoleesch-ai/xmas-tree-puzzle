@@ -12,9 +12,26 @@ import {
   trustWallet,
   walletConnectWallet,
 } from "@rainbow-me/rainbowkit/wallets";
-import { createConfig, http } from "wagmi";
+import { createConfig, fallback, http } from "wagmi";
 import { base, baseSepolia } from "wagmi/chains";
 import { TARGET_CHAIN } from "./contract";
+
+const envMainnetRpc = (process.env.NEXT_PUBLIC_BASE_RPC_URL || "").trim();
+const envSepoliaRpc = (process.env.NEXT_PUBLIC_BASE_SEPOLIA_RPC_URL || "").trim();
+
+const baseMainnetTransports = [
+  ...(envMainnetRpc ? [http(envMainnetRpc, { timeout: 8_000, retryCount: 1 })] : []),
+  http("https://base-rpc.publicnode.com", { timeout: 8_000, retryCount: 1 }),
+  http("https://mainnet.base.org", { timeout: 8_000, retryCount: 1 }),
+  http("https://1rpc.io/base", { timeout: 8_000, retryCount: 1 }),
+  http("https://base.llamarpc.com", { timeout: 8_000, retryCount: 1 }),
+];
+
+const baseSepoliaTransports = [
+  ...(envSepoliaRpc ? [http(envSepoliaRpc, { timeout: 8_000, retryCount: 1 })] : []),
+  http("https://base-sepolia-rpc.publicnode.com", { timeout: 8_000, retryCount: 1 }),
+  http("https://sepolia.base.org", { timeout: 8_000, retryCount: 1 }),
+];
 
 const projectId =
   (process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID || "").trim() ||
@@ -62,12 +79,8 @@ export const wagmiConfig = createConfig({
   chains: orderedChains,
   connectors,
   transports: {
-    [base.id]: http(
-      (process.env.NEXT_PUBLIC_BASE_RPC_URL || "").trim() || "https://mainnet.base.org"
-    ),
-    [baseSepolia.id]: http(
-      (process.env.NEXT_PUBLIC_BASE_SEPOLIA_RPC_URL || "").trim() || "https://sepolia.base.org"
-    ),
+    [base.id]: fallback(baseMainnetTransports),
+    [baseSepolia.id]: fallback(baseSepoliaTransports),
   },
   ssr: true,
 });

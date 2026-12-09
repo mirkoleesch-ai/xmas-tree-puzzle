@@ -51,27 +51,7 @@ export function CommunityPulse({ mintedCount, refreshKey = 0 }: CommunityPulsePr
   });
 
   const { recentMints, leaderboard, uniqueHolders } = useMemo(() => {
-    if (!IS_CONTRACT_CONFIGURED) {
-      // Demo preview data when contract is not yet configured
-      const demo = [42, 41, 40, 39, 38, 37].map((id, i) => ({
-        tokenId: id,
-        owner: `0x${(1000 + i * 1111).toString(16).padEnd(40, "a")}`,
-        priceEth: (BASE_PRICE_ETH + (id - 1) * PRICE_STEP_ETH).toFixed(5),
-      }));
-      return {
-        recentMints: demo,
-        leaderboard: [
-          { owner: demo[0].owner, count: 8 },
-          { owner: demo[1].owner, count: 5 },
-          { owner: demo[2].owner, count: 4 },
-          { owner: demo[3].owner, count: 3 },
-          { owner: demo[4].owner, count: 2 },
-        ],
-        uniqueHolders: 19,
-      };
-    }
-
-    if (!ownerResults || ownerResults.length === 0) {
+    if (!IS_CONTRACT_CONFIGURED || !ownerResults || ownerResults.length === 0) {
       return { recentMints: [], leaderboard: [], uniqueHolders: 0 };
     }
 
