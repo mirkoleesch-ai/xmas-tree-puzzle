@@ -12,6 +12,7 @@ contracts/cache/
 contracts/typechain-types/
 frontend/.next/
 frontend/out/
+*.tsbuildinfo
 
 # Generated NFT assets & runtime bot state
 generator/output/

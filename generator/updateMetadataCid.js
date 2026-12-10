@@ -18,16 +18,21 @@ const { buildMetadataJson } = require("./generateCollection");
 function normalizeFolderIpfsUri(input) {
   const clean = (input || "").trim();
   if (!clean) {
-    throw new Error("Bitte eine Pinata-Bilder-CID angeben, z. B.: node generator/updateMetadataCid.js QmXoyp...");
+    throw new Error("Bitte eine CID oder HTTPS-URL angeben, z. B.: node generator/updateMetadataCid.js QmXoyp...");
   }
-  const withPrefix = clean.startsWith("ipfs://") ? clean : `ipfs://${clean}`;
+  const withPrefix =
+    clean.startsWith("ipfs://") || clean.startsWith("https://") || clean.startsWith("http://")
+      ? clean
+      : `ipfs://${clean}`;
   return withPrefix.endsWith("/") ? withPrefix : `${withPrefix}/`;
 }
 
 function normalizeFileIpfsUri(input) {
   const clean = (input || "").trim();
   if (!clean) return "ipfs://DEINE_TREE_FINAL_PNG_CID";
-  return clean.startsWith("ipfs://") ? clean : `ipfs://${clean}`;
+  return clean.startsWith("ipfs://") || clean.startsWith("https://") || clean.startsWith("http://")
+    ? clean
+    : `ipfs://${clean}`;
 }
 
 function updateAllMetadata(cidOrUri, options = {}) {
