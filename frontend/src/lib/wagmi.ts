@@ -1,3 +1,4 @@
+import { farcasterMiniApp } from "@farcaster/miniapp-wagmi-connector";
 import { connectorsForWallets } from "@rainbow-me/rainbowkit";
 import {
   binanceWallet,
@@ -43,7 +44,9 @@ const orderedChains =
     ? ([baseSepolia, base] as const)
     : ([base, baseSepolia] as const);
 
-const connectors = connectorsForWallets(
+coinbaseWallet.preference = "all";
+
+const rainbowConnectors = connectorsForWallets(
   [
     {
       groupName: "Recommended for Base & Mobile",
@@ -78,7 +81,7 @@ const connectors = connectorsForWallets(
 
 export const wagmiConfig = createConfig({
   chains: orderedChains,
-  connectors,
+  connectors: [farcasterMiniApp(), ...rainbowConnectors],
   transports: {
     [base.id]: fallback(baseMainnetTransports),
     [baseSepolia.id]: fallback(baseSepoliaTransports),

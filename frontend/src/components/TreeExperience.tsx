@@ -32,7 +32,7 @@ interface TreeExperienceProps {
 }
 
 export function TreeExperience({ initialStats }: TreeExperienceProps) {
-  const { t, numberLocale } = useLang();
+  const { t, isDe, numberLocale } = useLang();
   const [ownedIds, setOwnedIds] = useState<number[]>([]);
   const [highlightTokenId, setHighlightTokenId] = useState<number | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -125,10 +125,11 @@ export function TreeExperience({ initialStats }: TreeExperienceProps) {
       : serverStats.revealTimestamp || REVEAL_TIMESTAMP;
 
   // Exact cumulative revenue from one-way linear pricing: sum_{i=0}^{N-1}(BASE + i*STEP)
-  const cumulativeRevenueEth = (
+  const cumulativeRevenueNum =
     liveTotalSupply * BASE_PRICE_ETH +
-    ((liveTotalSupply * (liveTotalSupply - 1)) / 2) * PRICE_STEP_ETH
-  ).toFixed(5);
+    ((liveTotalSupply * Math.max(0, liveTotalSupply - 1)) / 2) * PRICE_STEP_ETH;
+  const cumulativeRevenueEth = cumulativeRevenueNum.toFixed(5);
+  const rafflePotEth = (cumulativeRevenueNum * 0.5).toFixed(5);
 
   const handleMintSuccess = useCallback(
     (mintedId: number | null) => {
@@ -188,6 +189,13 @@ export function TreeExperience({ initialStats }: TreeExperienceProps) {
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-slate-900/80 px-3.5 py-1.5 font-mono text-slate-200">
               💰 <strong className="text-emerald-300">{cumulativeRevenueEth} ETH</strong>{" "}
               {t.totalVolume}
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/45 bg-amber-500/15 px-3.5 py-1.5 font-mono text-amber-100">
+              🏆{" "}
+              <strong className="text-amber-300">
+                {isDe ? "50 % Jackpot:" : "50% Eve Pot:"} {rafflePotEth} ETH
+              </strong>{" "}
+              <span className="text-amber-200/80">(Max 3.24 ETH)</span>
             </span>
           </div>
         </div>

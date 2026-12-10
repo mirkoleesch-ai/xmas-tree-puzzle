@@ -12,6 +12,7 @@ import {
   useWriteContract,
 } from "wagmi";
 import {
+  BASE_PRICE_ETH,
   CONTRACT_ADDRESS,
   EXPLORER_BASE_URL,
   IS_CONTRACT_CONFIGURED,
@@ -83,11 +84,13 @@ export function MintBox({ mintedCount, currentPriceWei, onMintSuccess }: MintBox
   const [mintedTokenId, setMintedTokenId] = useState<number | null>(null);
   const [copiedDiscord, setCopiedDiscord] = useState(false);
   const [referrer, setReferrer] = useState<string>("");
+  const [currentSiteUrl, setCurrentSiteUrl] = useState<string>("https://xmas.baseguard402.xyz");
   const celebratedTxRef = useRef<string | null>(null);
 
   // Capture ?ref=0x... and ?server=... from Discord/X invite links
   useEffect(() => {
     if (typeof window === "undefined") return;
+    setCurrentSiteUrl(window.location.href);
     const params = new URLSearchParams(window.location.search);
     const refParam = (params.get("ref") || "").trim();
     const srvParam = (params.get("server") || "").trim();
@@ -111,6 +114,12 @@ export function MintBox({ mintedCount, currentPriceWei, onMintSuccess }: MintBox
   const nextPriceEth = formatEthDisplay(
     formatEther(currentPriceWei + parseEther(String(PRICE_STEP_ETH)))
   );
+  const livePotEth = (
+    (mintedCount * BASE_PRICE_ETH +
+      ((mintedCount * Math.max(0, mintedCount - 1)) / 2) * PRICE_STEP_ETH) *
+    0.5
+  ).toFixed(5);
+  const baseWalletDeepLink = `https://go.cb-w.com/dapp?cb_url=${encodeURIComponent(currentSiteUrl)}`;
 
   // Extract exact minted tokenId from PieceMinted log & fire celebratory confetti once per tx
   useEffect(() => {
@@ -254,6 +263,25 @@ export function MintBox({ mintedCount, currentPriceWei, onMintSuccess }: MintBox
         )}
       </div>
 
+      {/* 50% Christmas Eve On-Chain Jackpot Banner */}
+      {!isSoldOut && (
+        <div className="rounded-2xl border border-amber-400/50 bg-gradient-to-r from-amber-500/20 via-emerald-500/15 to-cyan-500/15 p-3.5 text-xs text-amber-100 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-extrabold uppercase tracking-wide text-amber-300">
+              🏆 {isDe ? "50 % Heiligabend-Jackpot" : "50% Christmas Eve Jackpot"}
+            </span>
+            <span className="rounded-full border border-amber-300/40 bg-slate-950/70 px-2.5 py-0.5 font-mono text-[11px] font-bold text-emerald-300">
+              {isDe ? "Pot:" : "Live Pot:"} {livePotEth} ETH · Max 3.24 ETH
+            </span>
+          </div>
+          <p className="mt-1.5 leading-relaxed text-slate-200">
+            {isDe
+              ? "50 % aller Mint-ETH im Vertrag gehen am 24.12. (18:00 UTC) live on-chain an 3 zufällige Piece-Holder zurück — jedes Teil ist ein Gewinnlos!"
+              : "50% of all mint ETH goes straight back to 3 random ornament holders on Dec 24 (18:00 UTC, verifiable on BaseScan) — every piece is a raffle ticket!"}
+          </p>
+        </div>
+      )}
+
       {/* Live Bonus Airdrop Urgency Banner (#4-#13 Santa / #491-#500 Golden Cyber-Angel) */}
       {!isSoldOut && mintedCount < 13 && (
         <div className="flex items-center gap-2.5 rounded-2xl border border-rose-400/45 bg-gradient-to-r from-rose-500/20 via-fuchsia-500/15 to-amber-500/15 px-3.5 py-2.5 text-xs text-rose-100">
@@ -320,28 +348,44 @@ export function MintBox({ mintedCount, currentPriceWei, onMintSuccess }: MintBox
           )}
         </button>
       ) : (
-        <button
-          type="button"
-          onClick={handleMintClick}
-          disabled={!IS_CONTRACT_CONFIGURED || isSigning || isConfirming}
-          className="group relative flex w-full items-center justify-center gap-2.5 overflow-hidden rounded-2xl bg-gradient-to-r from-cyan-400 via-emerald-400 to-teal-300 px-6 py-4 text-base font-black text-slate-950 shadow-neon-green transition hover:brightness-110 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-55 sm:text-lg"
-        >
-          {isSigning ? (
-            <>
-              <span className="h-5 w-5 animate-spin rounded-full border-2 border-slate-950 border-t-transparent" />
-              {t.confirmInWallet}
-            </>
-          ) : isConfirming ? (
-            <>
-              <span className="h-5 w-5 animate-spin rounded-full border-2 border-slate-950 border-t-transparent" />
-              {t.confirmingOnBase}
-            </>
-          ) : !isConnected ? (
-            <>{t.connectAndMint(nextTokenEstimate)}</>
-          ) : (
-            <>{t.mintNow(currentPriceEth)}</>
+        <div className="flex flex-col gap-2.5">
+          <button
+            type="button"
+            onClick={handleMintClick}
+            disabled={!IS_CONTRACT_CONFIGURED || isSigning || isConfirming}
+            className="group relative flex w-full items-center justify-center gap-2.5 overflow-hidden rounded-2xl bg-gradient-to-r from-cyan-400 via-emerald-400 to-teal-300 px-6 py-4 text-base font-black text-slate-950 shadow-neon-green transition hover:brightness-110 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-55 sm:text-lg"
+          >
+            {isSigning ? (
+              <>
+                <span className="h-5 w-5 animate-spin rounded-full border-2 border-slate-950 border-t-transparent" />
+                {t.confirmInWallet}
+              </>
+            ) : isConfirming ? (
+              <>
+                <span className="h-5 w-5 animate-spin rounded-full border-2 border-slate-950 border-t-transparent" />
+                {t.confirmingOnBase}
+              </>
+            ) : !isConnected ? (
+              <>{t.connectAndMint(nextTokenEstimate)}</>
+            ) : (
+              <>{t.mintNow(currentPriceEth)}</>
+            )}
+          </button>
+
+          {!isConnected && (
+            <a
+              href={baseWalletDeepLink}
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-blue-400/40 bg-blue-500/15 px-4 py-2.5 text-center text-xs font-bold text-blue-200 transition hover:border-blue-300/70 hover:bg-blue-500/25"
+            >
+              <span>📱</span>
+              <span>
+                {isDe
+                  ? "Am Handy? 1-Tap direkt in Base / Coinbase Wallet öffnen (ohne QR)"
+                  : "On Mobile? 1-Tap Open in Base / Coinbase Wallet (No QR)"}
+              </span>
+            </a>
           )}
-        </button>
+        </div>
       )}
 
       {/* Pending Tx Link */}
