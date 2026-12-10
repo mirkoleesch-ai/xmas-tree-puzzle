@@ -23,8 +23,49 @@ import {
   XMAS_TREE_ABI,
   formatEthDisplay,
 } from "@/lib/contract";
-import { useLang } from "@/lib/i18n";
+import { useLang, type Lang } from "@/lib/i18n";
 import { getPieceTraits } from "@/lib/treeData";
+
+const JACKPOT_I18N: Record<
+  Lang,
+  {
+    title: string;
+    potLabel: string;
+    body: string;
+    mobileCta: string;
+  }
+> = {
+  en: {
+    title: "50% Christmas Eve Jackpot",
+    potLabel: "Live Pot:",
+    body: "50% of all mint ETH goes straight back to 3 random ornament holders on Dec 24 (18:00 UTC, verifiable on BaseScan) — every piece is a raffle ticket!",
+    mobileCta: "On Mobile? 1-Tap Open in Base / Coinbase Wallet (No QR)",
+  },
+  de: {
+    title: "50 % Heiligabend-Jackpot",
+    potLabel: "Pot:",
+    body: "50 % aller Mint-ETH im Vertrag gehen am 24.12. (18:00 UTC) live on-chain an 3 zufällige Piece-Holder zurück — jedes Teil ist ein Gewinnlos!",
+    mobileCta: "Am Handy? 1-Tap direkt in Base / Coinbase Wallet öffnen (ohne QR)",
+  },
+  ja: {
+    title: "50% クリスマスイブ・ジャックポット",
+    potLabel: "現在ポット:",
+    body: "全ミントETHの50%が12月24日(18:00 UTC)にオンチェーン抽選で保有者3名へ還元されます！1ピース＝抽選チケット1枚（BaseScan検証可）",
+    mobileCta: "スマホの方：QR不要・1タップでBase / Coinbase Walletを開く",
+  },
+  ko: {
+    title: "50% 크리스마스 이브 온체인 잭팟",
+    potLabel: "현재 상금풀:",
+    body: "전체 민팅 ETH의 50%를 12월 24일(18:00 UTC) 무작위 홀더 3명에게 온체인으로 즉시 분배합니다 — 조각 1개당 추첨권 1장!",
+    mobileCta: "모바일 접속 시: QR 없이 1탭으로 Base / Coinbase 지갑에서 열기",
+  },
+  zh: {
+    title: "50% 平安夜链上大奖池",
+    potLabel: "当前奖池:",
+    body: "全部铸造 ETH 的 50% 将于 12月24日 (18:00 UTC) 在 Base 链上随机平分给 3 位持有者 — 每枚碎片即 1 张抽奖券！",
+    mobileCta: "手机端免扫码：一键在 Base / Coinbase 钱包中打开",
+  },
+};
 
 interface MintBoxProps {
   mintedCount: number;
@@ -57,7 +98,8 @@ function getFriendlyError(err: Error | null, isDe: boolean): string | null {
 }
 
 export function MintBox({ mintedCount, currentPriceWei, onMintSuccess }: MintBoxProps) {
-  const { isDe, t } = useLang();
+  const { lang, isDe, t } = useLang();
+  const jpCopy = JACKPOT_I18N[lang];
   const { isConnected } = useAccount();
   const activeChainId = useChainId();
   const { openConnectModal } = useConnectModal();
@@ -268,16 +310,14 @@ export function MintBox({ mintedCount, currentPriceWei, onMintSuccess }: MintBox
         <div className="rounded-2xl border border-amber-400/50 bg-gradient-to-r from-amber-500/20 via-emerald-500/15 to-cyan-500/15 p-3.5 text-xs text-amber-100 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="font-extrabold uppercase tracking-wide text-amber-300">
-              🏆 {isDe ? "50 % Heiligabend-Jackpot" : "50% Christmas Eve Jackpot"}
+              🏆 {jpCopy.title}
             </span>
             <span className="rounded-full border border-amber-300/40 bg-slate-950/70 px-2.5 py-0.5 font-mono text-[11px] font-bold text-emerald-300">
-              {isDe ? "Pot:" : "Live Pot:"} {livePotEth} ETH · Max 3.24 ETH
+              {jpCopy.potLabel} {livePotEth} ETH · Max 3.24 ETH
             </span>
           </div>
           <p className="mt-1.5 leading-relaxed text-slate-200">
-            {isDe
-              ? "50 % aller Mint-ETH im Vertrag gehen am 24.12. (18:00 UTC) live on-chain an 3 zufällige Piece-Holder zurück — jedes Teil ist ein Gewinnlos!"
-              : "50% of all mint ETH goes straight back to 3 random ornament holders on Dec 24 (18:00 UTC, verifiable on BaseScan) — every piece is a raffle ticket!"}
+            {jpCopy.body}
           </p>
         </div>
       )}
@@ -378,11 +418,7 @@ export function MintBox({ mintedCount, currentPriceWei, onMintSuccess }: MintBox
               className="flex w-full items-center justify-center gap-2 rounded-xl border border-blue-400/40 bg-blue-500/15 px-4 py-2.5 text-center text-xs font-bold text-blue-200 transition hover:border-blue-300/70 hover:bg-blue-500/25"
             >
               <span>📱</span>
-              <span>
-                {isDe
-                  ? "Am Handy? 1-Tap direkt in Base / Coinbase Wallet öffnen (ohne QR)"
-                  : "On Mobile? 1-Tap Open in Base / Coinbase Wallet (No QR)"}
-              </span>
+              <span>{jpCopy.mobileCta}</span>
             </a>
           )}
         </div>

@@ -32,7 +32,17 @@ interface TreeExperienceProps {
 }
 
 export function TreeExperience({ initialStats }: TreeExperienceProps) {
-  const { t, isDe, numberLocale } = useLang();
+  const { lang, t, numberLocale } = useLang();
+  const potBadgeLabel =
+    lang === "de"
+      ? "50 % Jackpot:"
+      : lang === "ja"
+      ? "50% 賞金プール:"
+      : lang === "ko"
+      ? "50% 상금풀:"
+      : lang === "zh"
+      ? "50% 奖池:"
+      : "50% Eve Pot:";
   const [ownedIds, setOwnedIds] = useState<number[]>([]);
   const [highlightTokenId, setHighlightTokenId] = useState<number | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -193,7 +203,7 @@ export function TreeExperience({ initialStats }: TreeExperienceProps) {
             <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/45 bg-amber-500/15 px-3.5 py-1.5 font-mono text-amber-100">
               🏆{" "}
               <strong className="text-amber-300">
-                {isDe ? "50 % Jackpot:" : "50% Eve Pot:"} {rafflePotEth} ETH
+                {potBadgeLabel} {rafflePotEth} ETH
               </strong>{" "}
               <span className="text-amber-200/80">(Max 3.24 ETH)</span>
             </span>

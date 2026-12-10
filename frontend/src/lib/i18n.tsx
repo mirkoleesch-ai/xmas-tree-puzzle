@@ -593,6 +593,13 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     try {
+      const urlParam = new URLSearchParams(window.location.search).get("lang")?.trim().toLowerCase() as Lang | undefined;
+      if (urlParam && urlParam in COPY) {
+        setLangState(urlParam);
+        window.localStorage.setItem(STORAGE_KEY, urlParam);
+        document.documentElement.lang = urlParam;
+        return;
+      }
       const saved = window.localStorage.getItem(STORAGE_KEY) as Lang | null;
       if (saved && saved in COPY) {
         setLangState(saved);
