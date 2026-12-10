@@ -126,7 +126,7 @@ function buildTreeFrameSvg(frameIdx, mintedCount, burstIntensity = 0) {
   <rect x="130" y="942" width="${barWidth}" height="22" rx="11" fill="#0F172A" stroke="#1E293B" stroke-width="1.5" />
   <rect x="130" y="942" width="${barFill}" height="22" rx="11" fill="url(#barGrad)" />
 
-  <text x="130" y="1008" font-family="-apple-system, Helvetica Neue, Arial, sans-serif" font-size="20" font-weight="700" fill="#FDE68A">2-for-1 Santa Bonus (#4–#13) · Auto-Airdrop</text>
+  <text x="130" y="1008" font-family="-apple-system, Helvetica Neue, Arial, sans-serif" font-size="20" font-weight="700" fill="#FDE68A">2-for-1 Santa Bonus (#6–#13) · Auto-Airdrop</text>
   <text x="950" y="1008" text-anchor="end" font-family="Menlo, Monaco, monospace" font-size="21" font-weight="800" fill="#38BDF8">xmas.baseguard402.xyz</text>
 </svg>`;
 }
@@ -155,12 +155,12 @@ function buildBonusCardSvg(frameIdx, pulse) {
   <text x="540" y="84" text-anchor="middle" font-family="-apple-system, Helvetica Neue, Arial, sans-serif" font-size="22" font-weight="900" fill="#FDE68A" letter-spacing="1.5">2-FOR-1 BONUS AIRDROP LIVE ON BASE</text>
 
   <text x="540" y="168" text-anchor="middle" font-family="-apple-system, Helvetica Neue, Arial, sans-serif" font-size="52" font-weight="900" fill="#FFFFFF">Mint 1 Piece · Get 2 NFTs!</text>
-  <text x="540" y="214" text-anchor="middle" font-family="-apple-system, Helvetica Neue, Arial, sans-serif" font-size="25" font-weight="600" fill="#94A3B8">Starting at 0.00065 ETH (~$1) · Automated On-Chain Airdrop</text>
+  <text x="540" y="214" text-anchor="middle" font-family="-apple-system, Helvetica Neue, Arial, sans-serif" font-size="25" font-weight="600" fill="#94A3B8">Next piece 0.00075 ETH (~$1) · Automated On-Chain Airdrop</text>
 
   <!-- Left Card Frame (Cyber Neon-Santa) -->
   <rect x="78" y="264" width="440" height="515" rx="30" fill="#0B1226" fill-opacity="0.92" stroke="#FB7185" stroke-opacity="${glowOp}" stroke-width="3.5" />
   <text x="298" y="688" text-anchor="middle" font-family="-apple-system, Helvetica Neue, Arial, sans-serif" font-size="28" font-weight="900" fill="#FFFFFF">Cyber Neon-Santa</text>
-  <text x="298" y="724" text-anchor="middle" font-family="Menlo, Monaco, monospace" font-size="21" font-weight="700" fill="#FDA4AF">FREE for Pieces #4–#13</text>
+  <text x="298" y="724" text-anchor="middle" font-family="Menlo, Monaco, monospace" font-size="21" font-weight="700" fill="#FDA4AF">FREE for Pieces #6–#13</text>
   <text x="298" y="756" text-anchor="middle" font-family="-apple-system, Helvetica Neue, Arial, sans-serif" font-size="18" font-weight="700" fill="#FDE68A">Strictly Limited: Only 10 Ever</text>
 
   <!-- Right Card Frame (Golden Cyber-Angel) -->
