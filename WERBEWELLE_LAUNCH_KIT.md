@@ -3,7 +3,7 @@
 > **Live Mint-URL (eigene Domain, HTTPS):** https://xmas.baseguard402.xyz  
 > **Mainnet Contract (`XMAS26`, verified on Sourcify & Blockscout):** `0x9956a21bdCD9A7EEa1bab89d81D14aaE65D3Cb72`  
 > **Bonus-Contract (`XMAS26B`, verified on Sourcify):** `0x629A6F458BB83119961a47b0a1A454fEe81F577b`  
-> **Aktueller Stand (10.12.2026 — noch 14 Tage bis Heiligabend!):** `5 / 500` gemintet (`217+` Seitenaufrufe) · Nächstes Teil **`#6`** für **`0.00075 ETH`** (~0,99 €)  
+> **Aktueller Stand (17.12.2026 — ENDSPURT: noch genau 7 Tage bis Heiligabend!):** `5 / 500` gemintet · Nächstes Teil **`#6`** für **`0.00075 ETH`** (~0,99 € / ~$1.01)  
 > **Aktive Sonderaktionen:**
 > - 🏆 **50 % Heiligabend-Jackpot:** `50 %` der gesamten Mint-Einnahmen gehen am 24.12. per verifizierbarer On-Chain-Auslosung an **3 zufällige Holder** (bis zu `3.24 ETH`)!
 > - 🎅 **2-für-1 Nikolaus-Aktion:** Noch **8 von 10** gratis **Cyber Neon-Nikolaus (1/10)** Bonus-NFTs frei (für Teile **`#6–#13`**)!
@@ -19,16 +19,16 @@
 - Golden Cyber-Angel Vorschau: `/Users/mike/.gemini/antigravity/scratch/xmas-tree-puzzle/frontend/public/bonus/images/11.png`
 
 ```text
-🎄 14 days until Christmas Eve — 500 pieces, 1 living Christmas Tree on @base!
+🎄 FINAL 7 DAYS until Christmas Eve — 500 pieces, 1 living Christmas Tree on @base!
 
-Every mint lights up the next neon ornament from bottom to top — until the legendary Golden Star #500 crowns the tree on Dec 24 ✨
+Every mint lights up the next neon ornament from bottom to top — leading into the Dec 24 Christmas Eve Reveal & 50% On-Chain Holder Draw ✨
 
-🎅 LIVE NOW (2-for-1 Special):
-5/500 ornaments lit — 8 of 10 FREE Cyber Neon-Santa Bonus NFTs are still open for minters #6–#13!
+🎅 2-for-1 Final Week Special:
+5/500 ornaments lit — 8 of 10 FREE Cyber Neon-Santa Bonus NFTs are STILL open for minters #6–#13!
 👑 Final 10 (#491–#500) unlock the Golden Cyber-Angel (1/10).
+💎 5 Branded Ornament Sponsor Slots (0.05 ETH) open directly on the live tree.
 
-Current price for Piece #6: 0.00075 ETH (~$1) — rises +0.00005 ETH per piece.
-100% verified on-chain on Base:
+Piece #6 is live right now at 0.00075 ETH (~$1) — rises +0.00005 ETH per piece:
 
 👉 https://xmas.baseguard402.xyz
 
@@ -55,13 +55,14 @@ Who's claiming Piece #6 + FREE Cyber Neon-Santa Bonus NFT? 🎅🔥
 > **Tipp:** Auf Warpcast einfach in den Channels **`/base`**, **`/nft`**, **`/onchain-summer`** oder **`/build`** posten — die URL `https://xmas.baseguard402.xyz` rendert automatisch die interaktive Live-Baum-Vorschau + Mint-Button!
 
 ```text
-🎄 14 days until Christmas Eve — our live 500-piece collaborative Christmas Tree on Base is glowing!
+🎄 Final 7 days until Christmas Eve — our live 500-piece collaborative Christmas Tree on Base is glowing!
 
-5/500 ornaments lit so far ✨ Each mint unlocks & lights up the next neon ornament in real time — leading up to the Dec 24 reveal + Golden Star #500.
+5/500 ornaments lit so far ✨ Each mint unlocks & lights up the next neon ornament in real time — leading up to the Dec 24 Reveal + 50% On-Chain Holder Draw.
 
-🎅 2-for-1 Launch Promo:
+🎅 2-for-1 Final Week Special:
 8 of 10 FREE Cyber Neon-Santa (1/10) Bonus NFTs are STILL open for pieces #6–#13!
 👑 Pieces #491–#500 get the Golden Cyber-Angel (1/10).
+💎 Base builders/communities: 5 Branded Ornament Sponsor Slots (0.05 ETH) are open right on the tree.
 
 Piece #6 is live at just 0.00075 ETH (~$1):
 https://xmas.baseguard402.xyz
@@ -72,16 +73,16 @@ https://xmas.baseguard402.xyz
 ## 3. Deutschsprachige Krypto-Gruppen (Discord / Telegram / X DE)
 
 ```text
-🎄 LIVE auf Base: „The Growing Christmas Tree“ (XMAS26)
+🎄 ENDSPURT (noch 7 Tage bis Heiligabend) auf Base: „The Growing Christmas Tree“ (XMAS26)
 
-500 einzigartige Neon-Weihnachts-Puzzleteile als verifiziertes ERC-721 auf Base — jeder Mint lässt das nächste Ornament live am Baum aufleuchten, bis zur goldenen Spitze #500 an Heiligabend! ✨
+500 einzigartige Neon-Weihnachts-Puzzleteile als verifiziertes ERC-721 auf Base — jeder Mint lässt das nächste Ornament live am Baum aufleuchten, bis zur großen Reveal-Bescherung am 24.12.! ✨
 
 🏆 50 % Heiligabend-Jackpot: 50 % aller Mint-ETH gehen am 24.12. on-chain an 3 zufällige Holder!
-🎅 2-für-1 Nikolaus-Aktion (noch 8 von 10 frei für Teile #6–#13):
+🎅 2-für-1 Endspurt-Bonus (noch 8 von 10 frei für Teile #6–#13):
 Jeder erhält zusätzlich GRATIS ein limitiertes „Cyber Neon-Nikolaus (1/10)“ Bonus-NFT!
 👑 Und die letzten 10 Vollender (#491–#500) bekommen gratis die „Golden Cyber-Angel (1/10)“ Trophäe.
 
-Aktueller Preis für Teil #6: nur 0.00075 ETH (~0,99 €) — steigt mit jedem Mint um +0.00005 ETH.
+Aktueller Preis für Teil #6: nur 0.00075 ETH (~1 $) — steigt mit jedem Mint um +0.00005 ETH.
 
 👉 Live-Baum & 1-Klick-Mint: https://xmas.baseguard402.xyz
 ```
@@ -157,13 +158,23 @@ https://xmas.baseguard402.xyz/?lang=zh
 #Base链 #NFT #空投
 ```
 
-### 🇺🇸 USA Prime-Time Push (X & Farcaster — `<= 258` X-Zeichen)
+### 🇺🇸 USA Prime-Time Push — Final 7 Days (X & Farcaster — `<= 258` X-Zeichen)
 ```text
-🇺🇸 GM America! XMAS26 is live on @base (~$1.10 · 0.0009 ETH floor):
+🇺🇸 Final 7 days till Christmas Eve! XMAS26 is live on @base (~$1 · 0.00075 ETH for Piece #6):
 
 🏆 50% of mint ETH goes to 3 random holders on Dec 24
 🎅 Next 8 (#6–#13) get a FREE 2-for-1 Cyber Neon-Santa
 🎁 RT + drop your Base 0x for a FREE BaseGuard VIP NFT!
 
 https://xmas.baseguard402.xyz
+```
+
+---
+
+## 7. 💎 7-Tage-Endspurt Sponsor-DM (für die 5 freien `0.05 ETH` Branded-Ornament-Slots)
+
+```text
+Hey! Exactly 7 days left until our Dec 24 Christmas Eve Reveal on Base Mainnet (https://xmas.baseguard402.xyz — live interactive 500-piece neon tree in 5 languages).
+We still have Branded Ornament Sponsor Slots open at 0.05 ETH (~$68) — instant on-chain booking pins your logo, badge & clickable link directly on the live tree through Christmas Eve and beyond.
+Would love to feature a [PROJECT NAME] ornament on the tree this week! 🎄🔵
 ```
