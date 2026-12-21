@@ -150,7 +150,7 @@ async function syncLedgerFromChain({
   logger = console,
 }) {
   const ledger = loadLedger(ledgerPath);
-  const provider = new ethers.JsonRpcProvider(rpcUrl);
+  const provider = new ethers.JsonRpcProvider(rpcUrl, 8453, { staticNetwork: true });
   const treeContract = new ethers.Contract(TREE_CONTRACT_ADDRESS, TREE_EVENTS_ABI, provider);
   const bonusContract = new ethers.Contract(BONUS_CONTRACT_ADDRESS, BONUS_EVENTS_ABI, provider);
 

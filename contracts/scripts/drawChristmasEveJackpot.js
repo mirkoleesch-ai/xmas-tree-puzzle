@@ -5,7 +5,7 @@
  * Rules:
  * 1. Pool = 50% of cumulative on-chain mint revenue (BASE_PRICE = 0.0005 ETH, STEP = 0.00005 ETH).
  * 2. Entropy = Base Mainnet block hash at `--block <number>` (use the first Base block with
- *    timestamp >= REVEAL_TIMESTAMP 1798131600 on 2026-12-24 18:00:00 UTC).
+ *    timestamp >= REVEAL_TIMESTAMP 1798131600 on 2026-12-24 17:00:00 UTC / 18:00:00 CET).
  * 3. Eligible tickets = all minted tokenIds (1..totalSupply). Whenever >= 1 external collector
  *    holds a piece, creator/bot treasury wallets are automatically excluded so 100% of the
  *    50% jackpot goes exclusively to external community holders!
@@ -20,7 +20,7 @@ const path = require("path");
 const { ethers } = require("ethers");
 
 const CONTRACT_ADDRESS = "0x9956a21bdCD9A7EEa1bab89d81D14aaE65D3Cb72";
-const REVEAL_TIMESTAMP = 1798131600; // 2026-12-24T18:00:00Z
+const REVEAL_TIMESTAMP = 1798131600; // 2026-12-24T17:00:00Z (18:00:00 CET)
 const BASE_PRICE_WEI = ethers.parseEther("0.0005");
 const PRICE_STEP_WEI = ethers.parseEther("0.00005");
 const WINNER_COUNT = 3;
@@ -80,7 +80,7 @@ async function main() {
     blockArgIdx !== -1 && args[blockArgIdx + 1] ? Number(args[blockArgIdx + 1]) : null;
 
   const rpcUrl = process.env.BASE_RPC_URL || "https://mainnet.base.org";
-  const provider = new ethers.JsonRpcProvider(rpcUrl, 8453);
+  const provider = new ethers.JsonRpcProvider(rpcUrl, 8453, { staticNetwork: true });
   const contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, provider);
 
   const block = requestedBlock
@@ -121,7 +121,7 @@ async function main() {
   const isOfficialRevealDraw = Number(block.timestamp) >= REVEAL_TIMESTAMP;
   if (execute && !isOfficialRevealDraw) {
     throw new Error(
-      `Refusing --execute before official reveal timestamp (${REVEAL_TIMESTAMP} = 2026-12-24T18:00:00Z). Current block timestamp: ${block.timestamp}`
+      `Refusing --execute before official reveal timestamp (${REVEAL_TIMESTAMP} = 2026-12-24T17:00:00Z / 18:00 CET). Current block timestamp: ${block.timestamp}`
     );
   }
 
@@ -148,7 +148,8 @@ async function main() {
     network: "base-mainnet",
     chainId: 8453,
     contractAddress: CONTRACT_ADDRESS,
-    revealTimestampUtc: "2026-12-24T18:00:00Z",
+    revealTimestampUtc: "2026-12-24T17:00:00Z",
+    revealTimestampCet: "2026-12-24T18:00:00+01:00",
     entropyBlock: {
       number: block.number,
       hash: block.hash,
