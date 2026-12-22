@@ -38,31 +38,31 @@ const JACKPOT_I18N: Record<
   en: {
     title: "50% Christmas Eve Jackpot",
     potLabel: "Live Pot:",
-    body: "50% of all mint ETH goes straight back to 3 random ornament holders on Dec 24 (18:00 UTC, verifiable on BaseScan) — every piece is a raffle ticket!",
+    body: "50% of all mint ETH goes straight back to 3 random external ornament holders on Dec 24 (18:00 CET / 17:00 UTC, verifiable on BaseScan) — every piece is a raffle ticket!",
     mobileCta: "On Mobile? 1-Tap Open in Base / Coinbase Wallet (No QR)",
   },
   de: {
     title: "50 % Heiligabend-Jackpot",
     potLabel: "Pot:",
-    body: "50 % aller Mint-ETH im Vertrag gehen am 24.12. (18:00 UTC) live on-chain an 3 zufällige Piece-Holder zurück — jedes Teil ist ein Gewinnlos!",
+    body: "50 % aller Mint-ETH im Vertrag gehen am 24.12. (18:00 MEZ / 17:00 UTC) live on-chain an 3 zufällige externe Piece-Holder — jedes Teil ist ein Gewinnlos!",
     mobileCta: "Am Handy? 1-Tap direkt in Base / Coinbase Wallet öffnen (ohne QR)",
   },
   ja: {
     title: "50% クリスマスイブ・ジャックポット",
     potLabel: "現在ポット:",
-    body: "全ミントETHの50%が12月24日(18:00 UTC)にオンチェーン抽選で保有者3名へ還元されます！1ピース＝抽選チケット1枚（BaseScan検証可）",
+    body: "全ミントETHの50%が12月24日(17:00 UTC)にオンチェーン抽選で保有者3名へ還元されます！1ピース＝抽選チケット1枚（BaseScan検証可）",
     mobileCta: "スマホの方：QR不要・1タップでBase / Coinbase Walletを開く",
   },
   ko: {
     title: "50% 크리스마스 이브 온체인 잭팟",
     potLabel: "현재 상금풀:",
-    body: "전체 민팅 ETH의 50%를 12월 24일(18:00 UTC) 무작위 홀더 3명에게 온체인으로 즉시 분배합니다 — 조각 1개당 추첨권 1장!",
+    body: "전체 민팅 ETH의 50%를 12월 24일(17:00 UTC) 무작위 홀더 3명에게 온체인으로 즉시 분배합니다 — 조각 1개당 추첨권 1장!",
     mobileCta: "모바일 접속 시: QR 없이 1탭으로 Base / Coinbase 지갑에서 열기",
   },
   zh: {
     title: "50% 平安夜链上大奖池",
     potLabel: "当前奖池:",
-    body: "全部铸造 ETH 的 50% 将于 12月24日 (18:00 UTC) 在 Base 链上随机平分给 3 位持有者 — 每枚碎片即 1 张抽奖券！",
+    body: "全部铸造 ETH 的 50% 将于 12月24日 (17:00 UTC) 在 Base 链上随机平分给 3 位持有者 — 每枚碎片即 1 张抽奖券！",
     mobileCta: "手机端免扫码：一键在 Base / Coinbase 钱包中打开",
   },
 };
@@ -152,7 +152,11 @@ export function MintBox({ mintedCount, currentPriceWei, onMintSuccess }: MintBox
   const isSoldOut = mintedCount >= MAX_SUPPLY;
   const nextTokenEstimate = Math.min(MAX_SUPPLY, mintedCount + 1);
 
+  const currentPriceNum = Number(formatEther(currentPriceWei));
   const currentPriceEth = formatEthDisplay(formatEther(currentPriceWei));
+  const fiatEstimateLabel = isDe
+    ? `≈ ${(currentPriceNum * 1385).toFixed(2).replace(".", ",")} €`
+    : `≈ $${(currentPriceNum * 1465).toFixed(2)} USD`;
   const nextPriceEth = formatEthDisplay(
     formatEther(currentPriceWei + parseEther(String(PRICE_STEP_ETH)))
   );
@@ -273,13 +277,18 @@ export function MintBox({ mintedCount, currentPriceWei, onMintSuccess }: MintBox
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
               {t.currentPrice}
             </p>
-            <p className="mt-1 font-mono text-3xl font-black tracking-tight text-white sm:text-4xl">
+            <p className="mt-1 flex flex-wrap items-baseline gap-2 font-mono text-3xl font-black tracking-tight text-white sm:text-4xl">
               {isSoldOut ? (
                 <span className="text-amber-300">SOLD OUT</span>
               ) : (
                 <>
-                  {currentPriceEth}{" "}
-                  <span className="text-lg font-bold text-cyan-300">ETH</span>
+                  <span>
+                    {currentPriceEth}{" "}
+                    <span className="text-lg font-bold text-cyan-300">ETH</span>
+                  </span>
+                  <span className="rounded-lg border border-emerald-400/30 bg-emerald-500/15 px-2 py-0.5 font-sans text-xs font-extrabold tracking-normal text-emerald-300 sm:text-sm">
+                    {fiatEstimateLabel}
+                  </span>
                 </>
               )}
             </p>

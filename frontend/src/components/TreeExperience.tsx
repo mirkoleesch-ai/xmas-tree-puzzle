@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { parseEther } from "viem";
+import { formatEther, parseEther } from "viem";
 import { useReadContracts } from "wagmi";
 import { BonusShowcase } from "@/components/BonusShowcase";
 import { CommunityPulse } from "@/components/CommunityPulse";
@@ -46,11 +46,13 @@ export function TreeExperience({ initialStats }: TreeExperienceProps) {
   const [ownedIds, setOwnedIds] = useState<number[]>([]);
   const [highlightTokenId, setHighlightTokenId] = useState<number | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [mintBoxVisible, setMintBoxVisible] = useState(true);
   const [views, setViews] = useState<{ total_views: number; unique_visitors: number; today_views: number } | null>(null);
   const [serverStats, setServerStats] = useState<LiveTreeStats>(
     () => initialStats ?? buildFallbackTreeStats()
   );
   const countedRef = useRef(false);
+  const mintSectionRef = useRef<HTMLDivElement | null>(null);
 
   const fetchServerStats = useCallback(() => {
     fetch("/api/tree-stats", { cache: "no-store" })
@@ -77,6 +79,17 @@ export function TreeExperience({ initialStats }: TreeExperienceProps) {
     const timer = setInterval(fetchServerStats, 15_000);
     return () => clearInterval(timer);
   }, [fetchServerStats]);
+
+  useEffect(() => {
+    const el = mintSectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const obs = new IntersectionObserver(
+      ([entry]) => setMintBoxVisible(entry.isIntersecting),
+      { threshold: 0.15 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
 
   const { data: contractReads, refetch } = useReadContracts({
     contracts: [
@@ -140,6 +153,12 @@ export function TreeExperience({ initialStats }: TreeExperienceProps) {
     ((liveTotalSupply * Math.max(0, liveTotalSupply - 1)) / 2) * PRICE_STEP_ETH;
   const cumulativeRevenueEth = cumulativeRevenueNum.toFixed(5);
   const rafflePotEth = (cumulativeRevenueNum * 0.5).toFixed(5);
+  const livePriceEthNum = Number(formatEther(livePriceWei));
+  const quickFiatLabel =
+    lang === "de"
+      ? `~${(livePriceEthNum * 1385).toFixed(2).replace(".", ",")} €`
+      : `~$${(livePriceEthNum * 1465).toFixed(2)}`;
+  const nextPieceNum = Math.min(500, liveTotalSupply + 1);
 
   const handleMintSuccess = useCallback(
     (mintedId: number | null) => {
@@ -166,8 +185,8 @@ export function TreeExperience({ initialStats }: TreeExperienceProps) {
       <Header />
 
       {/* Hero Section */}
-      <main className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 sm:pt-12">
-        <div className="mb-8 text-center">
+      <main className="mx-auto max-w-6xl px-4 pt-5 sm:px-6 sm:pt-10">
+        <div className="mb-5 text-center sm:mb-8">
           <span className="inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-500/10 px-3.5 py-1 font-mono text-xs font-semibold uppercase tracking-widest text-cyan-300">
             ✨ Interactive On-Chain Event on {TARGET_CHAIN.name}
           </span>
@@ -210,9 +229,9 @@ export function TreeExperience({ initialStats }: TreeExperienceProps) {
           </div>
         </div>
 
-        {/* Two-Column Hero Grid: Live Tree + 1-Click Mint Box & Countdown */}
+        {/* Two-Column Hero Grid: Mobile shows 1-Click MintBox FIRST above the fold; Desktop shows Tree left + MintBox right */}
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-          <div className="lg:col-span-7">
+          <div className="order-2 lg:order-1 lg:col-span-7">
             <LiveTreeCanvas
               mintedCount={liveTotalSupply}
               ownedTokenIds={ownedIds}
@@ -220,7 +239,11 @@ export function TreeExperience({ initialStats }: TreeExperienceProps) {
             />
           </div>
 
-          <div className="flex flex-col gap-5 lg:col-span-5">
+          <div
+            id="mint-box"
+            ref={mintSectionRef}
+            className="order-1 flex scroll-mt-20 flex-col gap-4 lg:order-2 lg:col-span-5 lg:gap-5"
+          >
             <MintBox
               mintedCount={liveTotalSupply}
               currentPriceWei={livePriceWei}
@@ -259,7 +282,7 @@ export function TreeExperience({ initialStats }: TreeExperienceProps) {
       <FaqSection />
 
       {/* Compact Footer */}
-      <footer className="border-t border-slate-800/80 bg-slate-950/80 py-6">
+      <footer className="border-t border-slate-800/80 bg-slate-950/80 py-6 pb-20 lg:pb-6">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 text-xs text-slate-400 sm:px-6">
           <span>🎄 XmasTreePuzzle (XMAS26) · 500 ERC-721 Collectibles on Base</span>
           {IS_CONTRACT_CONFIGURED && (
@@ -274,6 +297,46 @@ export function TreeExperience({ initialStats }: TreeExperienceProps) {
           )}
         </div>
       </footer>
+
+      {/* Compact Single-Row Mobile Quick-Mint Bar (< 12% viewport height, hidden while MintBox is on screen) */}
+      {liveTotalSupply < 500 && (
+        <div
+          aria-hidden={mintBoxVisible}
+          className={`fixed inset-x-0 bottom-0 z-40 border-t border-emerald-400/30 bg-slate-950/95 px-3.5 py-2.5 backdrop-blur transition-transform duration-200 lg:hidden ${
+            mintBoxVisible
+              ? "pointer-events-none translate-y-full"
+              : "translate-y-0"
+          }`}
+        >
+          <div className="mx-auto flex max-w-lg items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="truncate font-mono text-xs font-bold text-white">
+                #{nextPieceNum} · {livePriceEthNum.toFixed(5)} ETH{" "}
+                <span className="text-emerald-300">({quickFiatLabel})</span>
+              </p>
+              <p className="truncate text-[11px] text-amber-300">
+                {liveTotalSupply < 13
+                  ? lang === "de"
+                    ? "🎅 Gratis 2-für-1 Nikolaus + 50% Jackpot"
+                    : "🎅 FREE 2-for-1 Santa NFT + 50% Draw"
+                  : lang === "de"
+                  ? "🏆 50% Heiligabend-Jackpot aktiv"
+                  : "🏆 50% Christmas Eve Draw active"}
+              </p>
+            </div>
+            <button
+              type="button"
+              tabIndex={mintBoxVisible ? -1 : 0}
+              onClick={() =>
+                mintSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+              }
+              className="shrink-0 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 px-4 py-2 text-xs font-black text-slate-950 shadow-neon-green active:scale-95"
+            >
+              ⚡ Mint #{nextPieceNum}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
