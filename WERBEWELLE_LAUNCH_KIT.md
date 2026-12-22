@@ -3,12 +3,53 @@
 > **Live Mint-URL (eigene Domain, HTTPS):** https://xmas.baseguard402.xyz  
 > **Mainnet Contract (`XMAS26`, verified on Sourcify & Blockscout):** `0x9956a21bdCD9A7EEa1bab89d81D14aaE65D3Cb72`  
 > **Bonus-Contract (`XMAS26B`, verified on Sourcify):** `0x629A6F458BB83119961a47b0a1A454fEe81F577b`  
-> **Aktueller Stand (21.12.2026 — FINAL 72h: noch 3 Tage bis Heiligabend!):** `5 / 500` gemintet · Nächstes Teil **`#6`** für **`0.00075 ETH`** (~1,04 € / ~$1.11)  
+> **Aktueller Stand (23.12.2026 — FINAL < 42h: Morgen um 18:00 Uhr MEZ ist Reveal & 50-%-Jackpot-Ziehung!):** `5 / 500` gemintet (`0.003 ETH` im Contract) · Nächstes Teil **`#6`** für **`0.00075 ETH`** (~1,04 € / ~$1.11)  
 > **Aktive Sonderaktionen:**
-> - 🏆 **50 % Heiligabend-Jackpot (24.12., 18:00 Uhr MEZ / 17:00 UTC):** `50 %` der gesamten Mint-Einnahmen gehen an Heiligabend per verifizierbarer On-Chain-Auslosung an **3 zufällige externe Holder** (bis zu `3.24 ETH`)!
+> - 🏆 **50 % Heiligabend-Jackpot (24.12., 18:00 Uhr MEZ / 17:00 UTC):** `50 %` der gesamten Mint-Einnahmen gehen an Heiligabend per verifizierbarer On-Chain-Auslosung ausschließlich an **3 zufällige externe Holder** (Creator-/Bot-Wallets werden automatisch ausgeschlossen, sobald mindestens 1 externer Collector dabei ist — d. h. die nächsten Minter haben aktuell extrem hohe Gewinnchancen)!
 > - 🎅 **2-für-1 Nikolaus-Aktion:** Noch **8 von 10** gratis **Cyber Neon-Nikolaus (1/10)** Bonus-NFTs frei (für Teile **`#6–#13`**)!
 > - 👑 **Finale-Trophäe:** Die letzten **10 Mints (`#491–#500`)** erhalten zusätzlich gratis den **Golden Cyber-Angel (1/10)**!
 > - 💎 **5 Branded-Ornament Sponsor-Slots (`0.05 ETH` ≈ 66 €)** noch frei direkt auf der Seite!
+
+---
+
+## 0. NEU: FINAL 36h / 24h Countdown-Posts für 23.12. & 24.12. (Maximale FOMO durch hohe Gewinnquote)
+
+### X / Twitter & Warpcast (`/base`, `/nft`) — EN Final 36h Call
+```text
+⏳ FINAL 36 HOURS until our Christmas Eve On-Chain Reveal & 50% Holder Jackpot Draw on @base! (Dec 24, 18:00 CET / 17:00 UTC)
+
+Right now only 5/500 ornaments are lit — and creator/treasury wallets are 100% EXCLUDED from the 50% ETH jackpot draw once external collectors mint! 🏆
+
+🎅 Piece #6 is just 0.00075 ETH (~$1.10) AND still unlocks a FREE 2-for-1 Cyber Neon-Santa (1/10) Bonus NFT (#6–#13).
+
+Light up the next ornament on Base before tomorrow's draw:
+👉 https://xmas.baseguard402.xyz
+
+#Base #OnchainChristmas #XMAS26 #BuildOnBase
+```
+
+### Deutsch (X / Discord / Telegram) — Heiligabend-Countdown
+```text
+⏳ LETZTE 36 STUNDEN bis zur Heiligabend-Bescherung auf Base (24.12., 18:00 Uhr MEZ)!
+
+50 % aller Mint-ETH im Contract werden morgen um 18:00 Uhr provably-fair über den Base-Blockhash an 3 externe Holder ausgeschüttet (eigene Creator-Wallets sind im Ziehungs-Skript ausgeschlossen!).
+
+🎅 Teil #6 kostet aktuell nur 0.00075 ETH (~1,04 €) + GRATIS „Cyber Neon-Nikolaus (1/10)“ Bonus-NFT für die Plätze #6–#13:
+👉 https://xmas.baseguard402.xyz
+```
+
+### Fahrplan für morgen, 24.12. um 18:00 Uhr MEZ (`17:00:00 UTC`, Timestamp `1798131600`)
+1. **Automatischer On-Chain-Reveal:** `XmasTreePuzzle.isRevealed()` schaltet exakt ab Sekunde `1798131600` automatisch auf `true` (kein Gas-Call nötig; optional kann `revealTree()` für das `TreeRevealed`-Event aufgerufen werden).
+2. **Jackpot-Ziehung trocken prüfen (ab 18:01 Uhr MEZ):**
+   ```bash
+   cd /Users/mike/.gemini/antigravity/scratch/xmas-tree-puzzle
+   node contracts/scripts/drawChristmasEveJackpot.js
+   ```
+   *(Schreibt den verifizierbaren Ziehungsbeleg nach `generator/output/jackpot_draw_receipt.json`.)*
+3. **Auszahlung an die 3 Gewinner senden:** Nach `withdraw()` aus dem Contract:
+   ```bash
+   JACKPOT_PAYER_PRIVATE_KEY=0x... node contracts/scripts/drawChristmasEveJackpot.js --block <REVEAL_BLOCK_NR> --execute
+   ```
 
 ---
 
